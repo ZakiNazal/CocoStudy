@@ -259,7 +259,7 @@ export default function QuizView({
   };
 
   return (
-    <div ref={scroller} className="pb-safe [--pb-base:0px] sm:[--pb-base:3rem] h-full overflow-y-auto px-4 pt-1 sm:px-8 md:px-11">
+    <div ref={scroller} className="h-full overflow-y-auto pb-0 sm:pb-12 px-4 pt-1 sm:px-8 md:px-11">
       <QuizCustomizeModal
         isOpen={isCustomizeOpen}
         onClose={() => setIsCustomizeOpen(false)}
@@ -480,7 +480,7 @@ export default function QuizView({
         </div>
 
         {/* Score panel */}
-        <aside ref={result} className="space-y-5 xl:sticky xl:top-0">
+        <aside ref={result} className="space-y-5 pb-4 sm:pb-0 xl:sticky xl:top-0">
           <div className="rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] p-5 sm:p-6">
             <h2 className="display text-[1.5625rem] text-[var(--ink)]">{graded ? 'Your score' : 'Your quiz'}</h2>
             <p className="mt-1 text-sm text-[var(--ink-2)]">
