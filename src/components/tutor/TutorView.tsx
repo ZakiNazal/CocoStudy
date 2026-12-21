@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Loader2 } from 'lucide-react';
+import { ArrowRight, FileText, HelpCircle, Layers, Loader2, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { starterPrompts } from '../../lib/tutor';
 import { chatWithContext } from '../../services/ai';
 import MarkdownView from '../notes/MarkdownView';
@@ -14,16 +14,42 @@ interface TutorViewProps {
   onHistoryChange: (history: ChatMessage[]) => void;
   /** With Coco on, the tutor speaks as Coco. */
   coco?: boolean;
+  /** What the tutor answers from, for the side panel. */
+  sources?: { sections: number; cards: number; questions: number };
 }
 
-/** Who is answering: Coco's face and name, or the plain label. */
-function Speaker({ coco, thinking = false }: { coco: boolean; thinking?: boolean }) {
-  if (!coco) return <span className="label">Tutor</span>;
+/** Who is answering: Coco's face, or the tutor's tile. */
+function Avatar({ coco, thinking = false }: { coco: boolean; thinking?: boolean }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <CocoSprite mood={thinking ? 'thinking' : 'idle'} size={20} animated={thinking} />
-      <span className="label">Coco</span>
+    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[var(--green-wash)] text-[var(--green-ink)]">
+      {coco ? (
+        <CocoSprite mood={thinking ? 'thinking' : 'idle'} size={26} animated={thinking} />
+      ) : (
+        <MessageCircle size={17} />
+      )}
     </span>
+  );
+}
+
+function TutorMessage({
+  coco,
+  thinking,
+  children,
+}: {
+  coco: boolean;
+  thinking?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex gap-3">
+      <Avatar coco={coco} thinking={thinking} />
+      <div className="min-w-0 flex-1">
+        <span className="text-[0.8125rem] text-[var(--ink)]">{coco ? 'Coco' : 'CocoTutor'}</span>
+        <div className="mt-2 rounded-[14px] rounded-tl-[4px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-3 text-sm leading-[1.65]">
+          {children}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -35,6 +61,7 @@ export default function TutorView({
   history,
   onHistoryChange,
   coco = false,
+  sources,
 }: TutorViewProps) {
   const [chat, setChat] = useState<ChatMessage[]>(history);
   const [draft, setDraft] = useState('');
@@ -95,128 +122,169 @@ export default function TutorView({
   const starters = starterPrompts(summary, title);
   const ready = draft.trim().length > 0 && !busy;
 
-  return (
-    <div className="flex h-full flex-col">
-      <div ref={log} className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-10">
-        <div className="mx-auto max-w-2xl py-8">
-          {chat.length === 0 ? (
-            <div>
-              {coco ? (
-                <div className="flex items-end gap-3">
-                  <CocoSprite mood="happy" size={52} />
-                  <span className="label pb-1">Coco · your tutor</span>
-                </div>
-              ) : (
-                <span className="label">Tutor</span>
-              )}
-              <p className="display mt-3 text-2xl">I have read these notes.</p>
-              <p className="mt-3 max-w-md leading-relaxed text-[var(--ink-2)]">
-                Ask for a plainer explanation, a worked example, or a harder version of
-                anything in this set. Answers come from your notes, not the open web.
-              </p>
+  const prompts = [
+    [Sparkles, 'var(--accent-wash)', 'var(--accent)'],
+    [Sparkles, 'var(--yellow-wash)', 'var(--yellow-ink)'],
+    [Sparkles, 'var(--purple-wash)', 'var(--purple-ink)'],
+    [Sparkles, 'var(--green-wash)', 'var(--green-ink)'],
+  ] as const;
 
-              <div className="mt-8 space-y-2">
-                <span className="label">Start with</span>
-                {starters.map(prompt => (
-                  <button
-                    key={prompt}
-                    onClick={() => void send(prompt)}
-                    className="group flex w-full items-center justify-between gap-4 rounded-[4px] border border-[var(--rule)] bg-[var(--paper-2)] px-4 py-3 text-left text-sm text-[var(--ink-2)] transition-[border-color,color] duration-150 hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                  >
-                    <span>{prompt}</span>
-                    <ArrowUp
-                      size={14}
-                      className="shrink-0 rotate-45 text-[var(--ink-3)] transition-colors group-hover:text-[var(--ink)]"
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-8">
+  return (
+    <div className="h-full px-4 pt-1 sm:px-8 md:px-11 pb-safe [--pb-base:1.5rem]">
+      <div className="grid h-full gap-5 xl:grid-cols-[minmax(0,1fr)_23.375rem]">
+        {/* The conversation */}
+        <section className="flex min-h-0 flex-col rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)]">
+          <div ref={log} className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6">
+            <div className="space-y-5 pb-4">
+              <TutorMessage coco={coco}>
+                <p className="read text-[var(--ink-2)]">
+                  Hi! I’ve read all of “{title}”. Ask for a plainer explanation, a worked example,
+                  or a harder version of anything in it. Answers come from your notes, not the
+                  open web.
+                </p>
+              </TutorMessage>
+
+              {/* The side panel is not there on a phone, so the starters are. */}
+              {chat.length === 0 && (
+                <div className="space-y-2 xl:hidden">
+                  <p className="label">Try asking</p>
+                  {starters.map(prompt => (
+                    <button
+                      key={prompt}
+                      onClick={() => void send(prompt)}
+                      className="flex w-full items-center justify-between gap-3 rounded-[12px] border border-[var(--rule)] px-3.5 py-3 text-left text-[0.8125rem] text-[var(--ink)] transition-colors hover:border-[var(--accent-line)]"
+                    >
+                      {prompt}
+                      <ArrowRight size={14} className="shrink-0 text-[var(--ink-3)]" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {chat.map((message, i) =>
                 message.role === 'user' ? (
-                  <div key={i} className="border-l-2 border-[var(--ink)] pl-4">
-                    <span className="label">You</span>
-                    <p className="mt-1 whitespace-pre-wrap text-sm leading-[1.7] text-[var(--ink)]">
+                  <div key={i} className="flex justify-end">
+                    <p className="read max-w-[80%] whitespace-pre-wrap rounded-[14px] rounded-tr-[4px] bg-[var(--accent-fill)] px-4 py-2.5 text-sm leading-[1.6] text-white">
                       {message.text}
                     </p>
                   </div>
                 ) : (
-                  <div key={i}>
-                    <Speaker coco={coco} />
-                    <div className="mt-1 text-sm leading-[1.7]">
-                      <MarkdownView>{message.text}</MarkdownView>
-                    </div>
-                  </div>
+                  <TutorMessage key={i} coco={coco}>
+                    <MarkdownView>{message.text}</MarkdownView>
+                  </TutorMessage>
                 ),
               )}
 
               {busy && (
-                <div>
-                  <Speaker coco={coco} thinking />
-                  <p className="mt-1.5 flex items-center gap-2 text-sm text-[var(--ink-3)]">
+                <TutorMessage coco={coco} thinking>
+                  <p className="flex items-center gap-2 text-[var(--ink-2)]">
                     <Loader2 size={13} className="animate-spin" />
                     Reading your notes
                   </p>
-                </div>
+                </TutorMessage>
               )}
             </div>
-          )}
-        </div>
-      </div>
+          </div>
 
-      <div className="pb-safe [--pb-base:1rem] shrink-0 border-t border-[var(--rule)] bg-[var(--paper-2)] px-4 pt-4 sm:px-10">
-        <div className="mx-auto max-w-2xl">
-          {error && (
-            <div className="mb-3">
-              <Banner tone="error" onDismiss={() => setError(null)}>
-                {error}
-              </Banner>
+          <div className="shrink-0 px-5 pb-5 sm:px-6">
+            {error && (
+              <div className="mb-3">
+                <Banner tone="error" onDismiss={() => setError(null)}>
+                  {error}
+                </Banner>
+              </div>
+            )}
+
+            <div className="flex items-end gap-2.5 rounded-[14px] border border-[var(--accent-line)] bg-[var(--paper-2)] py-2 pl-4 pr-2 transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_var(--accent-wash)]">
+              <textarea
+                ref={composer}
+                rows={1}
+                value={draft}
+                onChange={e => setDraft(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void send(draft);
+                  }
+                }}
+                placeholder="Ask about your notes…"
+                aria-label="Ask the tutor about these notes"
+                className="read max-h-40 min-h-[2rem] flex-1 resize-none self-center bg-transparent py-1.5 text-sm leading-6 text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
+              />
+              <button
+                onClick={() => void send(draft)}
+                disabled={!ready}
+                aria-label="Send message"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--accent-fill)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--accent-fill-hover)] active:scale-[0.94] disabled:opacity-40"
+              >
+                {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+              </button>
             </div>
-          )}
-
-          {/* One focus edge, drawn by the box rather than the field inside it:
-              the border inks up and a paper halo sits outside it. */}
-          <div className="flex items-end gap-2 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ink)] focus-within:shadow-[0_0_0_3px_var(--paper-3)]">
-            <textarea
-              ref={composer}
-              rows={1}
-              value={draft}
-              onChange={e => setDraft(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  void send(draft);
-                }
-              }}
-              placeholder="Ask about these notes"
-              aria-label="Ask the tutor about these notes"
-              className="max-h-40 min-h-[2rem] flex-1 resize-none self-center bg-transparent py-1 text-sm leading-6 text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
-            />
-            {/* Empty, the stamp is an outline; the moment there is something to
-                send it fills with ink. */}
-            <button
-              onClick={() => void send(draft)}
-              disabled={!ready}
-              aria-label="Send message"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border transition-[background-color,border-color,color,transform] duration-150 sm:h-8 sm:w-8 ${
-                ready
-                  ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)] hover:border-[var(--ink-2)] hover:bg-[var(--ink-2)] active:scale-[0.94]'
-                  : 'border-[var(--rule)] bg-transparent text-[var(--ink-3)]'
-              }`}
-            >
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <ArrowUp size={15} />}
-            </button>
-          </div>
-
-          <div className="mt-2 flex items-baseline justify-between gap-4">
-            <p className="text-2xs text-[var(--ink-3)]">
-              The tutor can get things wrong — check important answers against your notes.
+            <p className="mt-2 text-2xs text-[var(--ink-2)]">
+              Answers come only from this set’s notes. Check anything important against the study guide.
             </p>
-            <span className="label hidden shrink-0 sm:inline">From your notes</span>
           </div>
-        </div>
+        </section>
+
+        {/* Suggestions */}
+        <aside className="hidden min-h-0 space-y-5 overflow-y-auto xl:block">
+          <div className="rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] p-6">
+            <h2 className="display text-[1.5625rem] text-[var(--ink)]">Try asking</h2>
+            <p className="mt-1 text-sm text-[var(--ink-2)]">Quick ways to go deeper on this set.</p>
+            <div className="mt-4 space-y-2">
+              {starters.map((prompt, i) => {
+                const [Icon, bg, fg] = prompts[i % prompts.length];
+                return (
+                  <button
+                    key={prompt}
+                    onClick={() => void send(prompt)}
+                    disabled={busy}
+                    className="group flex w-full items-center gap-2.5 rounded-[12px] border border-[var(--rule)] p-2.5 pr-3 text-left transition-colors hover:border-[var(--accent-line)] disabled:opacity-60"
+                  >
+                    <span
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]"
+                      style={{ background: bg, color: fg }}
+                    >
+                      <Icon size={14} />
+                    </span>
+                    <span className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]">{prompt}</span>
+                    <ArrowRight
+                      size={14}
+                      className="shrink-0 text-[var(--ink-3)] transition-transform group-hover:translate-x-0.5"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {sources && (
+              <>
+                <div className="my-5 border-t border-[var(--rule)]" />
+                <p className="label">Grounded in</p>
+                <ul className="mt-3 space-y-2.5">
+                  {(
+                    [
+                      [FileText, 'Study guide', `${sources.sections} sections`, 'var(--accent-wash)', 'var(--accent)'],
+                      [Layers, 'Flashcards', `${sources.cards} cards`, 'var(--purple-wash)', 'var(--purple-ink)'],
+                      [HelpCircle, 'Quiz', `${sources.questions} questions`, 'var(--yellow-wash)', 'var(--yellow-ink)'],
+                    ] as const
+                  ).map(([Icon, name, detail, bg, fg]) => (
+                    <li key={name} className="flex items-center gap-2.5 text-sm text-[var(--ink)]">
+                      <span
+                        className="flex h-[31px] w-[31px] items-center justify-center rounded-[9px]"
+                        style={{ background: bg, color: fg }}
+                      >
+                        <Icon size={15} />
+                      </span>
+                      <span className="flex-1">{name}</span>
+                      <span className="text-[0.8125rem] text-[var(--ink-2)]">{detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );

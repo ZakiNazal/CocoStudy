@@ -87,7 +87,7 @@ export default function QuizCustomizeModal({
       />
 
       {/* Modal Container */}
-      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-[6px] border border-[var(--rule)] bg-[var(--paper-2)] p-6 text-[var(--ink)] shadow-xl transition-all sm:max-h-[calc(100dvh-3rem)] sm:p-8 dark:bg-[var(--paper-2)]">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-[14px] border border-[var(--rule)] bg-[var(--paper-2)] p-6 text-[var(--ink)] shadow-xl transition-all sm:max-h-[calc(100dvh-3rem)] sm:p-8 dark:bg-[var(--paper-2)]">
         {/* Close Button if user can dismiss */}
         {hasExistingQuiz && !isGenerating && (
           <button
@@ -101,7 +101,7 @@ export default function QuizCustomizeModal({
 
         {/* Masthead */}
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--accent)]/10 px-2 py-0.5 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+          <span className="inline-flex items-center gap-1 rounded-[10px] bg-[var(--accent-fill)]/10 px-2 py-0.5 font-mono text-2xs font-semibold text-[var(--accent)]">
             <Sparkles size={11} />
             Quiz Setup
           </span>
@@ -116,14 +116,14 @@ export default function QuizCustomizeModal({
 
         {/* Error message */}
         {error && (
-          <div className="mt-3 rounded-[4px] border border-[var(--pink)] bg-[var(--pink-wash)] px-3 py-2 text-xs text-[var(--ink)]">
+          <div className="mt-3 rounded-[10px] border border-[var(--pink)] bg-[var(--pink-wash)] px-3 py-2 text-xs text-[var(--ink)]">
             {error}
           </div>
         )}
 
         {/* Question Type Selection */}
         <div className="mt-6">
-          <label className="block font-mono text-2xs font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
+          <label className="block font-mono text-2xs font-bold text-[var(--ink-3)]">
             Question Types
           </label>
 
@@ -132,9 +132,9 @@ export default function QuizCustomizeModal({
             <button
               type="button"
               onClick={() => toggleType('mcq')}
-              className={`flex flex-col justify-between rounded-[6px] border p-3.5 text-left transition-all ${
+              className={`flex flex-col justify-between rounded-[14px] border p-3.5 text-left transition-all ${
                 selectedTypes.includes('mcq')
-                  ? 'border-[var(--accent)] bg-[var(--accent)]/5 ring-1 ring-[var(--accent)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent-fill)]/5 ring-1 ring-[var(--accent)]'
                   : 'border-[var(--rule)] bg-[var(--paper)]/50 hover:border-[var(--ink-3)]'
               }`}
             >
@@ -144,9 +144,9 @@ export default function QuizCustomizeModal({
                   className={selectedTypes.includes('mcq') ? 'text-[var(--accent)]' : 'text-[var(--ink-3)]'}
                 />
                 <div
-                  className={`flex h-4 w-4 items-center justify-center rounded-[3px] border ${
+                  className={`flex h-4 w-4 items-center justify-center rounded-[8px] border ${
                     selectedTypes.includes('mcq')
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
                       : 'border-[var(--rule)] bg-[var(--paper-2)] dark:bg-[var(--paper)]'
                   }`}
                 >
@@ -163,9 +163,9 @@ export default function QuizCustomizeModal({
             <button
               type="button"
               onClick={() => toggleType('true_false')}
-              className={`flex flex-col justify-between rounded-[6px] border p-3.5 text-left transition-all ${
+              className={`flex flex-col justify-between rounded-[14px] border p-3.5 text-left transition-all ${
                 selectedTypes.includes('true_false')
-                  ? 'border-[var(--accent)] bg-[var(--accent)]/5 ring-1 ring-[var(--accent)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent-fill)]/5 ring-1 ring-[var(--accent)]'
                   : 'border-[var(--rule)] bg-[var(--paper)]/50 hover:border-[var(--ink-3)]'
               }`}
             >
@@ -175,9 +175,9 @@ export default function QuizCustomizeModal({
                   className={selectedTypes.includes('true_false') ? 'text-[var(--accent)]' : 'text-[var(--ink-3)]'}
                 />
                 <div
-                  className={`flex h-4 w-4 items-center justify-center rounded-[3px] border ${
+                  className={`flex h-4 w-4 items-center justify-center rounded-[8px] border ${
                     selectedTypes.includes('true_false')
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
                       : 'border-[var(--rule)] bg-[var(--paper-2)] dark:bg-[var(--paper)]'
                   }`}
                 >
@@ -194,9 +194,9 @@ export default function QuizCustomizeModal({
             <button
               type="button"
               onClick={() => toggleType('essay')}
-              className={`flex flex-col justify-between rounded-[6px] border p-3.5 text-left transition-all ${
+              className={`flex flex-col justify-between rounded-[14px] border p-3.5 text-left transition-all ${
                 selectedTypes.includes('essay')
-                  ? 'border-[var(--accent)] bg-[var(--accent)]/5 ring-1 ring-[var(--accent)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent-fill)]/5 ring-1 ring-[var(--accent)]'
                   : 'border-[var(--rule)] bg-[var(--paper)]/50 hover:border-[var(--ink-3)]'
               }`}
             >
@@ -206,9 +206,9 @@ export default function QuizCustomizeModal({
                   className={selectedTypes.includes('essay') ? 'text-[var(--accent)]' : 'text-[var(--ink-3)]'}
                 />
                 <div
-                  className={`flex h-4 w-4 items-center justify-center rounded-[3px] border ${
+                  className={`flex h-4 w-4 items-center justify-center rounded-[8px] border ${
                     selectedTypes.includes('essay')
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
                       : 'border-[var(--rule)] bg-[var(--paper-2)] dark:bg-[var(--paper)]'
                   }`}
                 >
@@ -226,7 +226,7 @@ export default function QuizCustomizeModal({
         {/* Number of Questions */}
         <div className="mt-6">
           <div className="flex items-center justify-between">
-            <label className="block font-mono text-2xs font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
+            <label className="block font-mono text-2xs font-bold text-[var(--ink-3)]">
               Number of Questions
             </label>
             <span className="font-mono text-xs font-bold text-[var(--accent)]">
@@ -242,9 +242,9 @@ export default function QuizCustomizeModal({
                   key={preset}
                   type="button"
                   onClick={() => updateCount(preset)}
-                  className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                  className={`rounded-[10px] border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
                     count === preset
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
                       : 'border-[var(--rule)] bg-[var(--paper)]/50 text-[var(--ink-2)] hover:border-[var(--ink)]'
                   }`}
                 >
@@ -254,13 +254,13 @@ export default function QuizCustomizeModal({
             </div>
 
             {/* Stepper +/- */}
-            <div className="flex items-center gap-1 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] p-0.5">
+            <div className="flex items-center gap-1 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-0.5">
               <button
                 type="button"
                 onClick={() => updateCount(count - 1)}
                 disabled={count <= 1}
                 aria-label="Decrease question count"
-                className="flex h-9 w-9 items-center justify-center rounded-[3px] text-[var(--ink-2)] hover:bg-black/5 disabled:opacity-30 sm:h-7 sm:w-7"
+                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:bg-black/5 disabled:opacity-30 sm:h-7 sm:w-7"
               >
                 <Minus size={13} />
               </button>
@@ -270,7 +270,7 @@ export default function QuizCustomizeModal({
                 onClick={() => updateCount(count + 1)}
                 disabled={count >= 20}
                 aria-label="Increase question count"
-                className="flex h-9 w-9 items-center justify-center rounded-[3px] text-[var(--ink-2)] hover:bg-black/5 disabled:opacity-30 sm:h-7 sm:w-7"
+                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:bg-black/5 disabled:opacity-30 sm:h-7 sm:w-7"
               >
                 <Plus size={13} />
               </button>
@@ -284,7 +284,7 @@ export default function QuizCustomizeModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              className="rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2 font-mono text-2xs font-semibold text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
             >
               Cancel
             </button>
@@ -294,7 +294,7 @@ export default function QuizCustomizeModal({
             type="button"
             disabled={isGenerating || selectedTypes.length === 0}
             onClick={handleStart}
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-5 py-2.5 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:bg-[var(--accent-strong)] active:scale-[0.98] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[var(--accent-fill)] px-5 py-2.5 font-mono text-2xs font-semibold text-white transition-all hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] disabled:opacity-60"
           >
             {isGenerating ? (
               <>

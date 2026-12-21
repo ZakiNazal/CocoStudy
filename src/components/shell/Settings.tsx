@@ -1,5 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, Download, Eye, EyeOff, Trash2, Upload } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bot,
+  Check,
+  Database,
+  Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  KeyRound,
+  ShieldAlert,
+  Timer,
+  Trash2,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react';
 import Sheet from '../ui/Sheet';
 import Button from '../ui/Button';
 import { getAllSets, getBlobsByKey, putBlobAt, putMeta, putSet, resetDb } from '../../lib/db';
@@ -20,16 +35,50 @@ interface SettingsProps {
   onRestored?: () => Promise<void> | void;
 }
 
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
+/** A settings group: a tinted icon tile, a title and one line of help. */
+function Section({
+  icon: Icon,
+  tone,
+  title,
+  description,
+  aside,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: 'blue' | 'amber' | 'green' | 'grey';
+  title: string;
+  description: string;
+  aside?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const tile = {
+    blue: ['var(--accent-wash)', 'var(--accent)'],
+    amber: ['var(--yellow-wash)', 'var(--yellow-ink)'],
+    green: ['var(--green-wash)', 'var(--green-ink)'],
+    grey: ['var(--paper-3)', 'var(--ink-2)'],
+  }[tone];
   return (
     <section className="border-t border-[var(--rule)] pt-5 first:border-t-0 first:pt-0">
-      <h3 className="label mb-3">{label}</h3>
-      {children}
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+          style={{ background: tile[0], color: tile[1] }}
+        >
+          <Icon size={18} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[0.9375rem] text-[var(--ink)]">{title}</h3>
+          <p className="text-xs leading-snug text-[var(--ink-2)]">{description}</p>
+        </div>
+        {aside}
+      </div>
+      {children && <div className="mt-3">{children}</div>}
     </section>
   );
 }
 
-/** Row of mutually exclusive choices, drawn as one ruled block. */
+/** Row of mutually exclusive choices, drawn as a segmented control. */
 function Segmented<T extends string | number>({
   options,
   value,
@@ -44,7 +93,11 @@ function Segmented<T extends string | number>({
   format?: (option: T) => string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[4px] border border-[var(--rule)]">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex gap-1 rounded-[11px] bg-[var(--paper-3)] p-1"
+    >
       {options.map(option => {
         const selected = option === value;
         return (
@@ -53,10 +106,10 @@ function Segmented<T extends string | number>({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option)}
-            className={`flex-1 border-r border-[var(--rule)] py-2 font-mono text-2xs font-semibold uppercase tracking-[0.1em] transition-colors last:border-r-0 ${
+            className={`flex-1 rounded-[8px] border py-2 text-[0.8125rem] transition-colors ${
               selected
-                ? 'bg-[var(--ink)] text-[var(--paper)]'
-                : 'text-[var(--ink-2)] hover:bg-[var(--paper-3)]'
+                ? 'border-[var(--rule)] bg-[var(--paper-2)] text-[var(--accent)]'
+                : 'border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]'
             }`}
           >
             {format(option)}
@@ -64,6 +117,28 @@ function Segmented<T extends string | number>({
         );
       })}
     </div>
+  );
+}
+
+/** An on/off switch. */
+function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-150 ${
+        on ? 'bg-[var(--accent-fill)]' : 'bg-[var(--rule)]'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-[left] duration-150 ${
+          on ? 'left-[23px]' : 'left-[3px]'
+        }`}
+      />
+    </button>
   );
 }
 
@@ -158,85 +233,103 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
   };
 
   return (
-    <Sheet open={open} title="Settings" onClose={onClose}>
-      <div className="space-y-6">
+    <Sheet open={open} title="Settings" subtitle="Everything stays in this browser." onClose={onClose}>
+      <div className="space-y-5">
         {/* Theme lives on the sidebar footer, next to Settings. */}
-        <Section label="Gemini API key">
-          {storedKey ? (
-            <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2.5">
-              <span className="numeral flex items-center gap-2 text-xs text-[var(--ink)]">
-                <Check size={14} style={{ color: 'var(--green)' }} />
-                Key saved ·&nbsp;
-                {revealed ? storedKey : `••••••••${storedKey.slice(-4)}`}
-              </span>
-              <button
-                onClick={() => setRevealed(v => !v)}
-                aria-label={revealed ? 'Hide API key' : 'Show API key'}
-                className="shrink-0 text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
-              >
-                {revealed ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <input
-                type={revealed ? 'text' : 'password'}
-                value={keyDraft}
-                onChange={e => setKeyDraft(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') void saveKey();
-                }}
-                placeholder="AIza…"
-                aria-label="Gemini API key"
-                autoComplete="off"
-                spellCheck={false}
-                className="h-9 min-w-0 flex-1 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--ink)] focus:outline-none"
-              />
-              <button
-                onClick={() => setRevealed(v => !v)}
-                aria-label={revealed ? 'Hide API key' : 'Show API key'}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rule)] text-[var(--ink-3)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
-              >
-                {revealed ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
-            </div>
-          )}
-
-          <div className="mt-3 flex items-center gap-2">
-            {storedKey ? (
-              <Button size="sm" variant="quiet" onClick={() => void removeKey()}>
-                Remove key
-              </Button>
-            ) : (
-              <Button size="sm" variant="primary" disabled={!keyDraft.trim()} onClick={() => void saveKey()}>
-                Save key
-              </Button>
-            )}
-            {saved && !storedKey && (
-              <span className="label" style={{ color: 'var(--green)' }}>
-                Saved
-              </span>
-            )}
-          </div>
-
-          <p className="mt-3 text-xs leading-relaxed text-[var(--ink-2)]">
-            {storedKey
+        <Section
+          icon={KeyRound}
+          tone="blue"
+          title="Gemini API key"
+          description={
+            storedKey
               ? 'Stored in this browser only — it never leaves your device except to call Google.'
               : hasEnvKey
                 ? 'A key from your .env is in use. Saving one here overrides it.'
-                : 'Without a key you can still study saved sets and the demo, but new sets cannot be generated.'}
-          </p>
-          <a
-            href="https://aistudio.google.com/apikey"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-1.5 inline-block font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink-3)] underline underline-offset-4 transition-colors hover:text-[var(--ink)]"
-          >
-            Get a key
-          </a>
+                : 'Without a key you can still study saved sets and the demo, but new sets cannot be generated.'
+          }
+        >
+          <div className="flex items-center gap-2">
+            {storedKey ? (
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2.5">
+                <span
+                  aria-hidden="true"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--green-wash)] text-[var(--green-ink)]"
+                >
+                  <Check size={12} strokeWidth={2.5} />
+                </span>
+                <span className="text-[0.8125rem] text-[var(--green-ink)]">Key saved</span>
+                <span className="read min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-[var(--ink-2)]">
+                  {revealed ? storedKey : `••••••••  ${storedKey.slice(-4)}`}
+                </span>
+                <button
+                  onClick={() => setRevealed(v => !v)}
+                  aria-label={revealed ? 'Hide API key' : 'Show API key'}
+                  className="shrink-0 text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
+                >
+                  {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] pr-2 focus-within:border-[var(--accent)]">
+                <input
+                  type={revealed ? 'text' : 'password'}
+                  value={keyDraft}
+                  onChange={e => setKeyDraft(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') void saveKey();
+                  }}
+                  placeholder="AIza…"
+                  aria-label="Gemini API key"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="read h-10 min-w-0 flex-1 bg-transparent px-3 text-[0.8125rem] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
+                />
+                <button
+                  onClick={() => setRevealed(v => !v)}
+                  aria-label={revealed ? 'Hide API key' : 'Show API key'}
+                  className="shrink-0 text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
+                >
+                  {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            )}
+
+            {storedKey ? (
+              <button
+                onClick={() => void removeKey()}
+                className="h-10 shrink-0 rounded-[10px] border border-[var(--pink-wash)] bg-[var(--paper-2)] px-4 text-[0.8125rem] text-[var(--pink-ink)] transition-colors hover:bg-[var(--pink-wash)]"
+              >
+                Remove
+              </button>
+            ) : (
+              <Button size="sm" variant="primary" className="h-10" disabled={!keyDraft.trim()} onClick={() => void saveKey()}>
+                Save key
+              </Button>
+            )}
+          </div>
+
+          <div className="mt-2.5 flex items-center gap-3">
+            <a
+              href="https://aistudio.google.com/apikey"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)] hover:underline"
+            >
+              Get a key from Google AI Studio
+              <ExternalLink size={12} />
+            </a>
+            {saved && !storedKey && (
+              <span className="text-xs text-[var(--green-ink)]">Saved</span>
+            )}
+          </div>
         </Section>
 
-        <Section label="Focus session">
+        <Section
+          icon={Timer}
+          tone="amber"
+          title="Focus session"
+          description="How long each timed study session runs."
+        >
           <Segmented
             label="Default focus duration"
             options={FOCUS_OPTIONS}
@@ -245,42 +338,49 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
                 FOCUS_OPTIONS[1]) as (typeof FOCUS_OPTIONS)[number]
             }
             onChange={durationMin => void onUpdate({ focus: { ...meta.focus, durationMin } })}
-            format={m => `${m}m`}
+            format={m => `${m} min`}
           />
-          <p className="mt-3 text-xs text-[var(--ink-2)]">
+          <p className="mt-2.5 text-xs text-[var(--ink-2)]">
             {meta.focus.sessions > 0
               ? `${meta.focus.sessions} sessions · ${Math.round(meta.focus.totalMs / 60000)} minutes focused so far.`
               : 'No focus sessions yet.'}
           </p>
         </Section>
 
-        <Section label="Coco, the study helper">
-          <Segmented
-            label="Show Coco"
-            options={['on', 'off'] as const}
-            value={meta.coco === false ? 'off' : 'on'}
-            onChange={choice => void onUpdate({ coco: choice === 'on' })}
-            format={choice => (choice === 'on' ? 'Shown' : 'Hidden')}
-          />
-          <p className="mt-3 text-xs text-[var(--ink-2)]">
-            Coco offers tips for the screen you are on and shortcuts to the next step.
-          </p>
-        </Section>
+        <Section
+          icon={Bot}
+          tone="green"
+          title="Coco, the study helper"
+          description="Tips for the screen you’re on and shortcuts to the next step."
+          aside={
+            <Toggle
+              label="Show Coco"
+              on={meta.coco !== false}
+              onChange={on => void onUpdate({ coco: on })}
+            />
+          }
+        />
 
-        <Section label="Your data">
-          <div className="flex flex-wrap items-center gap-2">
+        <Section
+          icon={Database}
+          tone="grey"
+          title="Your data"
+          description="A JSON file with every set, your progress and any illustrations. Your API key is left out. Importing adds to what’s here; a set that already exists is replaced by the one in the file."
+        >
+          <div className="grid grid-cols-2 gap-2.5">
             <Button
               size="sm"
               variant="ghost"
+              className="h-10"
               onClick={() => void exportAll()}
               disabled={sets.length === 0}
             >
-              <Download size={14} />
+              <Download size={15} />
               Export {sets.length} {sets.length === 1 ? 'set' : 'sets'}
             </Button>
 
-            <Button size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>
-              <Upload size={14} />
+            <Button size="sm" variant="ghost" className="h-10" onClick={() => fileInput.current?.click()}>
+              <Upload size={15} />
               Import backup
             </Button>
             <input
@@ -298,51 +398,53 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
             />
           </div>
 
-          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-2)]">
-            A JSON file with every set, your progress and any generated illustrations. The API
-            key is left out. Importing adds to what is here rather than replacing it — a set
-            that already exists is overwritten by the one in the file.
-          </p>
-
           {restoreNote && (
             <p
-              className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed"
+              className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed"
               style={{ color: restoreNote.tone === 'ok' ? 'var(--ink)' : 'var(--red)' }}
               role="status"
             >
               {restoreNote.tone === 'ok' ? (
-                <Check size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--green)' }} />
+                <Check size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--green-ink)' }} />
               ) : (
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" />
               )}
               {restoreNote.text}
             </p>
           )}
+        </Section>
 
-          <div className="mt-5 border-l-2 pl-4" style={{ borderLeftColor: 'var(--red)' }}>
-            <p className="text-xs leading-relaxed text-[var(--ink)]">
-              Delete everything — sets, cards, progress, and your key. This cannot be undone.
-            </p>
+        <section className="rounded-[14px] border border-[color-mix(in_srgb,var(--pink)_40%,transparent)] bg-[var(--pink-wash)] p-4">
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[var(--pink-ink)]" />
+            <div>
+              <h3 className="text-[0.9375rem] text-[var(--pink-ink)]">Delete everything</h3>
+              <p className="text-xs leading-snug text-[var(--ink-2)]">
+                Removes all sets, cards, progress and your key. This can’t be undone.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex gap-2">
             <input
               value={wipeDraft}
               onChange={e => setWipeDraft(e.target.value)}
               placeholder={`Type ${WIPE_PHRASE} to confirm`}
               aria-label={`Type ${WIPE_PHRASE} to confirm deleting everything`}
               autoComplete="off"
-              className="mt-3 h-9 w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 font-mono text-xs uppercase tracking-[0.1em] text-[var(--ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--ink-3)] focus:border-[var(--red)] focus:outline-none"
+              className="h-10 min-w-0 flex-1 rounded-[10px] border border-[color-mix(in_srgb,var(--pink)_40%,transparent)] bg-[var(--paper-2)] px-3 text-[0.8125rem] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--pink-ink)] focus:outline-none"
             />
             <Button
               size="sm"
               variant="danger"
-              className="mt-2"
+              className="h-10"
               disabled={wipeDraft.trim().toUpperCase() !== WIPE_PHRASE}
               onClick={() => void wipe()}
             >
-              <Trash2 size={14} />
-              Delete everything
+              <Trash2 size={15} />
+              Delete all
             </Button>
           </div>
-        </Section>
+        </section>
       </div>
     </Sheet>
   );

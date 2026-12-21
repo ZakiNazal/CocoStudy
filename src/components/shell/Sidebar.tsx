@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   FolderPlus,
+  Library,
   Moon,
   MoreHorizontal,
   Plus,
@@ -40,17 +41,17 @@ interface SidebarProps {
 
 /** The two footer controls read as one pair, so they share a face. */
 const footerButton =
-  'flex h-11 items-center gap-2 rounded-[4px] border border-[var(--rule)] font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink-2)] transition-colors duration-150 hover:border-[var(--ink)] hover:text-[var(--ink)] md:h-8';
+  'flex h-11 items-center gap-2.5 rounded-[12px] border border-[var(--rule)] text-sm text-[var(--ink-2)] transition-colors duration-150 hover:border-[var(--accent-line)] hover:text-[var(--accent)] md:h-9';
 
 /** The name field used for both creating and renaming, so they read alike. */
 const nameInput =
-  'h-7 w-full rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-2 font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink)] focus:outline-none';
+  'h-8 w-full rounded-[10px] border border-[var(--accent)] bg-[var(--paper-2)] px-2.5 text-xs text-[var(--ink)] focus:outline-none';
 
 const menuItem =
-  'flex w-full items-center gap-2 px-3 py-1.5 text-left font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink-2)] transition-colors duration-100 hover:bg-[var(--paper-3)] hover:text-[var(--ink)]';
+  'flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-xs text-[var(--ink-2)] transition-colors duration-100 hover:bg-[var(--paper-3)] hover:text-[var(--ink)]';
 
 const dangerMenuItem =
-  'flex w-full items-center gap-2 px-3 py-1.5 text-left font-mono text-2xs uppercase tracking-[0.1em] text-[var(--red)] transition-colors duration-100 hover:bg-[var(--red)]/10 hover:text-[var(--red)]';
+  'flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-xs text-[var(--pink-ink)] transition-colors duration-100 hover:bg-[var(--pink-wash)]';
 
 function dueCount(set: StudySet, now: Date): number {
   return set.flashcards.filter(c => isDue(c.srs, now)).length;
@@ -174,44 +175,36 @@ export default function Sidebar({
           e.dataTransfer.effectAllowed = 'move';
         }}
         onDragEnd={() => setDropTarget(null)}
-        className={`group relative border-b border-[var(--rule)] transition-colors duration-150 ${
+        className={`group relative rounded-[12px] border transition-colors duration-150 ${
           open ? 'z-30' : ''
-        } ${active ? 'bg-[var(--paper-3)]' : 'hover:bg-[var(--paper-3)]/60'}`}
+        } ${
+          active
+            ? 'border-[color-mix(in_srgb,var(--accent)_25%,var(--rule))] bg-[var(--accent-wash)]'
+            : 'border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--accent-line)]'
+        }`}
       >
-        {active && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-[3px]"
-            style={{ background: 'var(--ink)' }}
-          />
-        )}
 
         <button
           onClick={() => onSelectSet(set.id)}
           aria-current={active ? 'true' : undefined}
-          className="block w-full px-5 py-3 pr-10 text-left"
+          className="block w-full px-3 py-3 pr-9 text-left"
         >
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-[var(--ink)]">{set.title}</span>
+          <div className="flex items-start justify-between gap-2">
+            <span className="line-clamp-2 text-[0.8125rem] leading-[1.35] text-[var(--ink)]">
+              {set.title}
+            </span>
             {due > 0 && (
-              <span
-                className="numeral shrink-0 px-1 text-2xs font-bold text-[var(--ink)]"
-                style={{ background: 'var(--pink-wash)' }}
-              >
+              <span className="numeral shrink-0 rounded-full bg-[var(--due-wash)] px-1.5 text-2xs leading-[1.4] text-[var(--due-ink)]">
                 {due}
               </span>
             )}
           </div>
 
-          <div className="mt-1.5 flex items-center gap-2">
-            <span className="numeral text-2xs text-[var(--ink-3)]">
-              {set.flashcards.length} cards
-            </span>
-            <span className="text-2xs text-[var(--ink-3)]">·</span>
-            <span className="numeral text-2xs text-[var(--ink-3)]">{mastery}%</span>
+          <div className="mt-1.5 text-xs text-[var(--ink-2)]">
+            {set.flashcards.length} cards · {mastery}%
           </div>
 
-          <MasteryBar cards={set.flashcards} height={3} className="mt-2" />
+          <MasteryBar cards={set.flashcards} height={5} className="mt-2" />
         </button>
 
         {/*
@@ -224,7 +217,7 @@ export default function Sidebar({
           onClick={() => setSetMenu(open ? null : set.id)}
           aria-label={`File “${set.title}” in a folder`}
           aria-expanded={open}
-          className={`absolute right-1 top-1.5 flex h-9 w-9 items-center justify-center rounded-[4px] text-[var(--ink-3)] transition-opacity duration-150 hover:bg-[var(--paper)] hover:text-[var(--ink)] focus:opacity-100 ${
+          className={`absolute right-1 top-1.5 flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ink-3)] transition-opacity duration-150 hover:bg-[var(--paper-2)] hover:text-[var(--ink)] focus:opacity-100 ${
             open ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'
           }`}
         >
@@ -238,8 +231,8 @@ export default function Sidebar({
               onClick={closeMenus}
               className="fixed inset-0 z-40 cursor-default"
             />
-            <div className="absolute right-2 top-9 z-50 w-48 rounded-[6px] border border-[var(--rule)] bg-[var(--paper-2)] py-1 shadow-xl">
-              <p className="label px-3 py-1 text-[var(--ink-3)]">Move to</p>
+            <div className="absolute right-2 top-9 z-50 w-48 rounded-[14px] border border-[var(--rule)] bg-[var(--paper-2)] p-1 shadow-xl">
+              <p className="label px-2.5 py-1">Move to</p>
               {destinations(set).map(folder => (
                 <button
                   key={folder?.id ?? 'unfiled'}
@@ -296,9 +289,9 @@ export default function Sidebar({
             if (setId) onMoveSet(setId, folder?.id ?? null);
             setDropTarget(null);
           }}
-          className={`relative flex items-center gap-1.5 border-b border-[var(--rule)] px-3 py-1.5 transition-colors duration-150 ${
+          className={`relative flex items-center gap-1.5 rounded-[10px] px-1.5 py-1 transition-colors duration-150 ${
             open ? 'z-30' : ''
-          } ${over ? 'bg-[var(--pink-wash)]' : 'bg-[var(--paper-2)]'}`}
+          } ${over ? 'bg-[var(--accent-wash)]' : ''}`}
         >
           {renamingId === id && folder ? (
             <input
@@ -323,7 +316,7 @@ export default function Sidebar({
                 ) : (
                   <ChevronDown size={13} className="shrink-0 text-[var(--ink-3)]" />
                 )}
-                <span className="label truncate">{folder ? folder.name : 'Unfiled'}</span>
+                <span className="label truncate text-[var(--ink-2)]">{folder ? folder.name : 'Unfiled'}</span>
                 <span className="numeral ml-auto pl-2 text-2xs text-[var(--ink-3)]">
                   {groupSetsList.length}
                 </span>
@@ -334,7 +327,7 @@ export default function Sidebar({
                   onClick={() => setFolderMenu(open ? null : id)}
                   aria-label={`Options for “${folder.name}”`}
                   aria-expanded={open}
-                  className="-my-2 -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
+                  className="-my-2 -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
                 >
                   <MoreHorizontal size={15} />
                 </button>
@@ -349,7 +342,7 @@ export default function Sidebar({
                 onClick={closeMenus}
                 className="fixed inset-0 z-40 cursor-default"
               />
-              <div className="absolute right-2 top-7 z-50 w-40 rounded-[6px] border border-[var(--rule)] bg-[var(--paper-2)] py-1 shadow-xl">
+              <div className="absolute right-2 top-7 z-50 w-40 rounded-[14px] border border-[var(--rule)] bg-[var(--paper-2)] p-1 shadow-xl">
                 <button
                   onClick={() => {
                     cancelled.current = false;
@@ -378,9 +371,9 @@ export default function Sidebar({
 
         {!shut &&
           (groupSetsList.length > 0 ? (
-            groupSetsList.map(renderSet)
+            <div className="mt-1.5 space-y-2">{groupSetsList.map(renderSet)}</div>
           ) : (
-            <p className="border-b border-[var(--rule)] px-5 py-3 text-2xs text-[var(--ink-3)]">
+            <p className="px-2 py-2 text-xs text-[var(--ink-3)]">
               {folder ? 'Drag a set here to file it.' : 'Everything is filed.'}
             </p>
           ))}
@@ -393,69 +386,67 @@ export default function Sidebar({
       ref={root}
       // Narrow phones keep a strip of the page showing, so there is always
       // something to tap to dismiss the drawer.
-      className="flex h-full w-[min(80vw,17.5rem)] flex-col border-r border-[var(--rule)] bg-[var(--paper-2)] md:w-[17.5rem] dark:bg-[var(--paper-2)]"
+      className="flex h-full w-[min(80vw,16rem)] flex-col border-r border-[var(--rule)] bg-[var(--paper-2)] md:w-64"
     >
       {/* Masthead */}
-      <div className="border-b border-[var(--rule)] px-5 py-5">
+      <div className="px-[1.125rem] pb-5 pt-[1.375rem]">
         <div className="flex items-center gap-2.5">
           <img src="/mark.png" alt="" className="h-9 w-9 shrink-0" />
-          <h1 className="display text-xl font-bold leading-none tracking-[-0.02em] text-[var(--ink)]">
-            CocoStudy
-          </h1>
+          <h1 className="display text-[1.375rem] leading-none text-[var(--ink)]">CocoStudy</h1>
           {onCloseNav && (
             <button
               onClick={onCloseNav}
               aria-label="Close library"
-              className="-mr-2 ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] text-[var(--ink-3)] transition-colors hover:bg-[var(--paper-3)] hover:text-[var(--ink)] md:hidden"
+              className="-mr-2 ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[var(--ink-3)] transition-colors hover:bg-[var(--paper-3)] hover:text-[var(--ink)] md:hidden"
             >
               <X size={18} />
             </button>
           )}
         </div>
-        <p className="mt-1 text-xs text-[var(--ink-2)]">Marked Up As You Learn!</p>
-      </div>
 
-      {/* Actions */}
-      <div className="space-y-3 px-5 py-4">
-        <button
-          onClick={onNewSet}
-          className="group flex h-12 w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--accent)] text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-strong)] active:scale-[0.98] md:h-10"
-        >
-          <Plus size={15} strokeWidth={2.5} />
-          <span>New Set</span>
-        </button>
+        {/* Actions */}
+        <div className="mt-6 space-y-2.5">
+          <button
+            onClick={onNewSet}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--accent-fill)] text-sm text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] md:h-11"
+          >
+            <Plus size={17} strokeWidth={2.25} />
+            <span>New study set</span>
+          </button>
 
-        <div className="relative">
-          <Search
-            size={14}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-3)]"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search"
-            aria-label="Search your library"
-            className="h-11 w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper-3)]/70 pl-8 pr-3 text-xs text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--accent)] focus:outline-none md:h-9 dark:bg-[var(--paper-3)]"
-          />
+          <div className="relative">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-2)]"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search sets"
+              aria-label="Search your library"
+              className="h-11 w-full rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] pl-9 pr-3 text-[0.8125rem] text-[var(--ink)] placeholder:text-[var(--ink-2)] focus:border-[var(--accent)] focus:outline-none md:h-10"
+            />
+          </div>
         </div>
       </div>
 
       {/* Library */}
-      <div className="flex items-center justify-between gap-2 border-y border-[var(--rule)] px-5 py-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="text-xs text-[var(--ink-2)]">Library</span>
+      <div className="flex items-center justify-between gap-2 px-[1.125rem] pb-2.5">
+        <div className="flex min-w-0 items-center gap-2 text-[var(--ink)]">
+          <Library size={17} className="shrink-0" />
+          <span className="text-sm">Library</span>
+          <span className="numeral text-xs text-[var(--ink-3)]">{sets.length}</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
           {totalDue > 0 && (
             <span
-              className="numeral shrink-0 whitespace-nowrap rounded-[4px] px-1.5 py-0.5 text-2xs font-bold text-[var(--ink)]"
-              style={{ background: 'var(--pink-wash)' }}
+              className="numeral shrink-0 whitespace-nowrap rounded-full bg-[var(--due-wash)] px-2 py-0.5 text-xs text-[var(--due-ink)]"
               title={`${totalDue} cards due for review`}
             >
               {totalDue} due
             </span>
           )}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => {
               cancelled.current = false;
@@ -464,16 +455,15 @@ export default function Sidebar({
             }}
             aria-label="New folder"
             title="New folder"
-            className="-my-2 flex h-9 w-9 items-center justify-center rounded-[4px] text-[var(--ink)] hover:bg-[var(--paper-3)]"
+            className="-my-2 flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--ink-2)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
           >
             <FolderPlus size={16} />
           </button>
-          <span className="numeral text-xs text-[var(--ink)]">{sets.length}</span>
         </div>
       </div>
 
       {creating && (
-        <div className="border-b border-[var(--rule)] px-3 py-1.5">
+        <div className="px-[1.125rem] pb-2">
           <input
             autoFocus
             value={draft}
@@ -488,17 +478,17 @@ export default function Sidebar({
         </div>
       )}
 
-      <nav className="flex-1 overflow-y-auto" aria-label="Study sets">
+      <nav className="flex-1 space-y-2 overflow-y-auto px-[1.125rem] pb-3" aria-label="Study sets">
         {sets.length === 0 ? (
-          <div className="px-5 py-8">
-            <p className="text-sm font-bold text-[var(--ink)]">Nothing here yet.</p>
-            <p className="mt-1 text-sm text-[var(--ink-3)]">
+          <div className="rounded-[12px] border border-dashed border-[var(--rule)] px-3 py-5">
+            <p className="text-sm text-[var(--ink)]">Nothing here yet.</p>
+            <p className="mt-1 text-xs text-[var(--ink-2)]">
               Drop in a lecture or paste your notes to start a set.
             </p>
           </div>
         ) : searching ? (
           filtered.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-[var(--ink-3)]">No sets match “{query}”.</p>
+            <p className="px-1 py-6 text-sm text-[var(--ink-3)]">No sets match “{query}”.</p>
           ) : (
             filtered.map(renderSet)
           )
@@ -508,21 +498,38 @@ export default function Sidebar({
         ) : (
           groups.map(g => renderGroup(g.folder, g.sets))
         )}
+
+        {sets.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 pt-1" aria-hidden="true">
+            {(
+              [
+                ['Learning', 'var(--pink-ink)'],
+                ['Reviewing', 'var(--yellow-ink)'],
+                ['Mastered', 'var(--green-ink)'],
+              ] as const
+            ).map(([label, color]) => (
+              <span key={label} className="flex items-center gap-1 text-2xs text-[var(--ink-2)]">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
+                {label}
+              </span>
+            ))}
+          </div>
+        )}
       </nav>
 
-      <div className="pb-safe [--pb-base:0.75rem] flex items-center gap-2 border-t border-[var(--rule)] px-5 pt-3">
-        <button onClick={onOpenSettings} className={`${footerButton} px-3`}>
-          <Settings size={14} />
-          SETTINGS
+      <div className="pb-safe [--pb-base:1.375rem] flex items-center gap-2 px-[1.125rem] pt-3">
+        <button onClick={onOpenSettings} className={`${footerButton} px-4`}>
+          <Settings size={15} />
+          Settings
         </button>
 
         <button
           onClick={() => onChangeTheme(nextTheme(theme))}
           title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-          className={`${footerButton} ml-auto w-11 justify-center md:w-8`}
+          className={`${footerButton} ml-auto w-11 justify-center md:w-9`}
         >
-          {dark ? <Sun size={14} /> : <Moon size={14} />}
+          {dark ? <Sun size={15} /> : <Moon size={15} />}
         </button>
       </div>
     </div>

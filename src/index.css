@@ -9,9 +9,14 @@
    =================================================================== */
 
 @theme {
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Martian Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* The redesign sets the interface in Cal Sans and long reading in Inter.
+     `font-mono` was the label face; it is Cal Sans now, so every small label
+     and control across the app moved with it. Real code keeps a monospace. */
+  --font-display: "Cal Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Cal Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Cal Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-read: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "Martian Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
@@ -42,38 +47,54 @@
 /* Light is the default and is fully defined here. Dark redefines only
    what changes, so no colour has its single definition inside a query. */
 :root {
-  --paper: #F4F3ED;
+  /* Cool paper, white cards, a navy ink and a deeper cobalt. */
+  --paper: #F7F8FC;
   --paper-2: #FFFFFF;
-  --paper-3: #EAE8E1;
+  --paper-3: #F0F3FA;
 
   /* The brand blue. One definition, because it appears on buttons, active tabs,
-     focus borders and links across five files — and because it has to lift in
+     focus borders and links across the app — and because it has to lift in
      dark mode to stay readable as text, which a hardcoded hex cannot do. */
-  --accent: #0052FF;
-  --accent-strong: #0042D1;
-  --accent-wash: #F0F5FF;
-  --ink: #111827;
-  --ink-2: #4B5563;
-  --ink-3: #8B8A85;
-  --rule: #E2E0D8;
-  --pink: #FF4081;
-  --yellow: #FACC15;
-  --green: #84CC16;
-  --cyan: #38BDF8;
-  --red: #EF4444;
+  --accent: #2045CB;
+  --accent-strong: #183BBC;
+  --accent-wash: #EDF2FF;
+  --accent-line: #A1B4F3;
+  /* Behind white text: buttons, the send stamp, the Good grade. */
+  --accent-fill: #2045CB;
+  --accent-fill-hover: #183BBC;
+  /* The hero panels: a deep blue field with a pale-yellow highlight. */
+  --hero: #183BBC;
+  --hero-ink: #E5EAFF;
+  --hero-mark: #FFF2AD;
+  --ink: #131D3B;
+  --ink-2: #56627B;
+  --ink-3: #8A93A6;
+  --rule: #E0E5F0;
+  --pink: #DF769E;
+  --yellow: #E8B347;
+  --green: #92C96C;
+  --cyan: #6E9BF0;
+  --red: #C8325F;
+  --purple: #6B3FB3;
 
-  /* Highlighter fills sit behind ink, so they run lighter than the pure
-     marker colour to keep 4.5:1 against --ink on top. */
-  --pink-wash: #FFD6E5;
-  --yellow-wash: #FEF08A;
-  --green-wash: #DCFCE7;
-  --cyan-wash: #E0F2FE;
+  /* Tinted fills for chips and tiles, each with the ink that reads on it. */
+  --pink-wash: #FDEEF4;
+  --yellow-wash: #FFF2D9;
+  --green-wash: #E7F5EE;
+  --cyan-wash: #EDF2FF;
+  --purple-wash: #F3EDFC;
+  --pink-ink: #A42F60;
+  --yellow-ink: #906100;
+  --green-ink: #346F2C;
+  --purple-ink: #6B3FB3;
+  --due-wash: #FFF0E5;
+  --due-ink: #8D431D;
 
   /* Coco, the helper. The mark itself as a pixel pet: a cobalt C in the brand
      blue, hugging an open book, with a sprout tipped in the yellow highlighter. */
   --coco-line: #111827;
-  --coco-body: #0052FF;
-  --coco-shade: #0038B8;
+  --coco-body: #2045CB;
+  --coco-shade: #183BBC;
   --coco-shine: #7FA9FF;
   --coco-white: #FFFFFF;
   --coco-eye: #111827;
@@ -86,30 +107,45 @@
 /* Dark is a deliberate choice, never inherited from the OS: light above is the
    default and this block applies only when the toggle has asked for dark. */
 :root[data-theme="dark"] {
-  --paper: #0F0E12;
-  --paper-2: #17161C;
-  --paper-3: #211F28;
-  --ink: #EDECE7;
-  --ink-2: #A9A7B0;
-  --ink-3: #75737E;
-  --rule: #2E2C38;
-  --pink: #FF7FB6;
-  --yellow: #F8EE86;
-  --green: #B2F27C;
-  --cyan: #6FE4F0;
-  --red: #FF7A6B;
+  --paper: #0D1222;
+  --paper-2: #151B30;
+  --paper-3: #1E2540;
+  --ink: #E8ECF7;
+  --ink-2: #A6B0C8;
+  --ink-3: #727D98;
+  --rule: #283052;
+  --pink: #E98BB0;
+  --yellow: #EFC46A;
+  --green: #A6D884;
+  --cyan: #8FB0FF;
+  --red: #FF7A95;
+  --purple: #B79BF0;
 
-  --pink-wash: #5C2440;
-  --yellow-wash: #4D4412;
-  --green-wash: #2F4A1E;
-  --cyan-wash: #16414A;
+  --pink-wash: #3A1E2E;
+  --yellow-wash: #3A2F14;
+  --green-wash: #1D3322;
+  --cyan-wash: #1A2447;
+  --purple-wash: #2A2045;
+  --pink-ink: #F3A9C6;
+  --yellow-ink: #F2CF85;
+  --green-ink: #B6E29A;
+  --purple-ink: #CDB8F7;
+  --due-wash: #3B2618;
+  --due-ink: #F5B58C;
+
+  --hero: #1B2F86;
+  --hero-ink: #D5DDFB;
+  --hero-mark: #FFE98A;
+  --accent-line: #3A4C8F;
+  --accent-fill: #3355D6;
+  --accent-fill-hover: #2A47BC;
 
   /* #0052FF is a dark blue. It carries white text fine, but as *text* on a
      near-black paper it falls to about 2:1, and the app uses it for active tab
      labels and links. Lifted here so those stay legible. */
-  --accent: #5B93FF;
-  --accent-strong: #7FA9FF;
-  --accent-wash: #16233F;
+  --accent: #7C98FF;
+  --accent-strong: #9DB2FF;
+  --accent-wash: #1A2447;
 
   /* On near-black paper the lifted blue body carries the silhouette, so the
      outline stays dark and keeps the book and feet crisp against it. */
@@ -145,6 +181,9 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
+  /* Cal Sans ships one weight. Letting the browser smear a fake bold over it
+     looks worse than the regular cut, and Inter still gets its real weights. */
+  font-synthesis-weight: none;
   font-size: 1rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -199,24 +238,28 @@ body {
 
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: 0em;
-  font-variation-settings: "wdth" 100;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 /* Larger display sizes widen and tighten. */
 .display-xl {
-  font-variation-settings: "wdth" 112;
-  letter-spacing: 0em;
+  letter-spacing: -0.015em;
 }
 
+/* Long reading — notes, answers, explanations — is set in Inter. */
+.read {
+  font-family: var(--font-read);
+}
+
+/* The small caps eyebrow over every card and panel. */
 .label {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0em;
-  text-transform: none;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink-3);
 }
 
@@ -525,13 +568,13 @@ body {
 }
 
 .prose-notes blockquote {
-  border-left: 2px solid var(--ink);
+  border-left: 3px solid var(--accent-line);
   padding-left: 1em;
   color: var(--ink-2);
 }
 
 .prose-notes code {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.875em;
   background: var(--paper-3);
   padding: 0.1em 0.35em;

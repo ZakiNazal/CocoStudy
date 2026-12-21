@@ -1,6 +1,16 @@
 import { useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { FileText, Mic, Sparkles, Upload } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  HelpCircle,
+  Layers,
+  MessageCircle,
+  Mic,
+  PenLine,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
 import { gsap, DUR, EASE, STAGGER, shouldAnimate } from '../../lib/motion';
 import Banner from '../ui/Banner';
 import Ritual from './Ritual';
@@ -67,214 +77,294 @@ export default function Intake({ onProcess, onLoadDemo, hasSets, status }: Intak
     );
   }
 
+  const tools = [
+    [BookOpen, 'Study guide', 'Review the key ideas at a glance.', 'var(--accent-wash)', 'var(--accent)'],
+    [Layers, 'Flashcards', 'Review on a spaced repetition schedule.', 'var(--purple-wash)', 'var(--purple-ink)'],
+    [HelpCircle, 'Quizzes', 'Check what you remember.', 'var(--yellow-wash)', 'var(--yellow-ink)'],
+    [MessageCircle, 'AI tutor', 'Ask questions about your material.', 'var(--green-wash)', 'var(--green-ink)'],
+  ] as const;
+
   return (
-    <div ref={root} className="h-full overflow-y-auto">
-      <div className="pb-safe [--pb-base:3rem] mx-auto max-w-3xl px-4 pt-16 sm:px-10 sm:pt-12">
-        {/* Hero — the thesis */}
-        <header data-reveal className="border border-[var(--rule)] bg-[var(--paper-2)]">
-          <div className="flex items-center justify-between border-b border-[var(--rule)] px-6 py-2">
-            <span className="text-2xs font-bold uppercase tracking-[0.1em] text-[var(--ink)]">
-              New study set
-            </span>
-            <span className="text-2xs font-bold uppercase tracking-[0.1em] text-[var(--ink)]">
-              Untitled
-            </span>
-          </div>
+    <div ref={root} className="flex h-full flex-col">
+      {/* The workspace bar, the same one a study set opens under. */}
+      <header className="flex h-[68px] shrink-0 items-center gap-2.5 border-b border-[var(--rule)] bg-[var(--paper-2)] pl-16 pr-16 text-[0.8125rem] md:px-11">
+        <span className="text-[var(--ink-2)]">Workspace</span>
+        <ChevronRight size={13} className="text-[var(--ink-3)]" />
+        <span className="truncate text-[var(--ink)]">New study set</span>
+      </header>
 
-          <div className="px-5 py-9 sm:px-10 sm:py-12">
-            <h2 className="display display-xl text-3xl sm:text-4xl font-extrabold text-[var(--accent)] leading-[1.08]">
-              Read it once.
-              <br />
-              <span className="relative inline-block mt-1">
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[var(--yellow-wash)] z-0 -mx-1 px-1 rounded-[2px]"
-                />
-                <span className="relative z-10 text-[var(--accent)] font-black">Know it</span>
-              </span>{' '}
-              <span className="text-[var(--accent)]">for good.</span>
-            </h2>
-
-            <p className="mt-6 max-w-xl text-sm leading-relaxed text-[var(--ink-2)]">
-              Drop in a lecture recording, a slide deck, or your own messy notes. You get a
-              study guide, cards on a review schedule, and a tutor that has read all of it.
-            </p>
-          </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--rule)] px-6 py-3">
-            <span className="text-2xs font-bold uppercase tracking-[0.1em] text-[var(--ink)]">
-              Ink means
-            </span>
-            {(
-              [
-                ['pink', 'Learning', 'var(--pink)'],
-                ['yellow', 'Reviewing', 'var(--yellow)'],
-                ['green', 'Mastered', 'var(--green)'],
-              ] as const
-            ).map(([ink, meaning, color]) => (
-              <span key={ink} className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="h-2.5 w-5 rounded-[1px]"
-                  style={{ background: color }}
-                />
-                <span className="text-2xs font-medium text-[var(--ink-2)]">{meaning}</span>
-              </span>
-            ))}
-          </div>
-        </header>
-
-        {!hasSets && (
-          <div
+      <div className="pb-safe [--pb-base:3rem] min-h-0 flex-1 overflow-y-auto px-4 pt-6 sm:px-8 md:px-11 md:pt-8">
+        <div className="space-y-6">
+          {/* Hero — the thesis */}
+          <header
             data-reveal
-            className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[var(--rule)] bg-transparent dark:bg-[var(--paper-2)]/40 px-6 py-4"
+            className="relative overflow-hidden rounded-[22px] bg-[var(--hero)] px-6 py-9 sm:px-12 sm:py-11"
           >
-            <p className="text-sm text-[var(--ink-2)]">
-              Want to look around first? Load a worked example — no API key needed.
-            </p>
-            <button
-              onClick={onLoadDemo}
-              className="flex shrink-0 items-center gap-2 border border-[var(--ink)] bg-transparent px-4 py-2 text-xs font-bold text-[var(--ink)] transition-[background-color,color,transform] duration-150 hover:bg-[var(--ink)] hover:text-white active:scale-[0.98]"
-            >
-              <Sparkles size={14} />
-              Open the demo set
-            </button>
-          </div>
-        )}
-
-        {/* Mode switch */}
-        <div data-reveal className="mt-10 flex border-b border-[var(--rule)]">
-          {(
-            [
-              ['file', 'Upload File', Upload],
-              ['text', 'Write a Text', FileText],
-            ] as const
-          ).map(([value, label, Icon]) => (
-            <button
-              key={value}
-              onClick={() => setMode(value)}
-              aria-pressed={mode === value}
-              className={`-mb-px flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-colors duration-150 ${
-                mode === value
-                  ? 'border-[var(--accent)] text-[var(--accent)]'
-                  : 'border-transparent text-[var(--ink-3)] hover:text-[var(--ink-2)]'
-              }`}
-            >
-              <Icon size={14} />
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div data-reveal className="mt-8">
-          {mode === 'file' ? (
-            <>
-              <div
-                onDragEnter={e => {
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragOver={e => e.preventDefault()}
-                onDragLeave={e => {
-                  e.preventDefault();
-                  setDragging(false);
-                }}
-                onDrop={e => {
-                  e.preventDefault();
-                  setDragging(false);
-                  const file = e.dataTransfer.files?.[0];
-                  if (file) handleFile(file);
-                }}
-                onClick={() => fileInput.current?.click()}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    fileInput.current?.click();
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label="Choose a file to upload, or drop one here"
-                className="cursor-pointer border-2 border-dashed border-[var(--accent)] bg-[var(--accent-wash)]/30 dark:bg-[var(--accent)]/5 px-5 py-10 text-center sm:px-8 sm:py-16 transition-colors duration-150 hover:bg-[var(--accent-wash)]/60"
-              >
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept={ACCEPT}
-                  className="hidden"
-                  onChange={e => {
-                    const file = e.target.files?.[0];
-                    if (file) handleFile(file);
-                    e.target.value = '';
-                  }}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] lg:block">
+              {[266, 338, 410].map((d, i) => (
+                <span
+                  key={d}
+                  className="absolute rounded-full border border-[#b0c2ff]"
+                  style={{ width: d, height: d, right: 90 - d / 2 + 60, top: 150 - d / 2, opacity: 0.45 - i * 0.1 }}
                 />
-
-                {/* A finger cannot drag a file in, so a touch screen is asked
-                    for the one gesture it does have. */}
-                <p className="display text-2xl font-bold text-[var(--accent)]">
-                  {dragging ? (
-                    'Let go'
-                  ) : (
-                    <>
-                      <span className="pointer-coarse:hidden">Drop a file here</span>
-                      <span className="hidden pointer-coarse:inline">Tap to choose a file</span>
-                    </>
-                  )}
-                </p>
-                <p className="mt-2 text-sm text-[var(--ink-2)]">
-                  <span className="pointer-coarse:hidden">or click to choose one</span>
-                  <span className="hidden pointer-coarse:inline">from the files on your phone</span>
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-                  {['PDF', 'DOCX', 'PPTX', 'MP3', 'M4A', 'MP4'].map(ext => (
-                    <span key={ext} className="numeral text-2xs text-[var(--ink-3)] font-semibold">
-                      {ext}
-                    </span>
-                  ))}
-                </div>
+              ))}
+              {/* A study guide and a flashcard, the two things a set turns into. */}
+              <div className="absolute right-[10.5rem] top-10 w-56 -rotate-[7deg] rounded-[15px] bg-[#dce6ff] p-4">
+                <span className="text-[0.625rem] uppercase tracking-[0.12em] text-[#2344b4]">Study guide</span>
+                {[160, 112, 143].map(w => (
+                  <span key={w} className="mt-2.5 block h-1 rounded-full bg-[#a6baf6]" style={{ width: w }} />
+                ))}
               </div>
-
-              {fileError && (
-                <div className="mt-4">
-                  <Banner tone="error" onDismiss={() => setFileError(null)}>
-                    {fileError}
-                  </Banner>
+              <div className="absolute right-12 top-[6.5rem] w-[17rem] rotate-[5deg] rounded-[16px] bg-white px-5 py-4 shadow-[0_16px_40px_rgba(8,20,80,0.25)]">
+                <div className="flex justify-between">
+                  <span className="text-[0.625rem] uppercase tracking-[0.12em] text-[#2344b4]">Example flashcard</span>
+                  <span className="read text-[0.625rem] font-semibold text-[#53617e]">01 / 10</span>
                 </div>
-              )}
-
-              <p className="mt-4 flex items-center gap-2 text-xs text-[var(--ink-3)]">
-                <Mic size={13} />
-                Recording straight into CocoStudy is coming.
-              </p>
-            </>
-          ) : (
-            <>
-              <label htmlFor="paste" className="label">
-                Your notes
-              </label>
-              <textarea
-                id="paste"
-                value={text}
-                onChange={e => setText(e.target.value)}
-                placeholder="Paste anything you need to learn. Markdown works."
-                className="mt-2 h-64 w-full resize-none rounded-[4px] border border-[var(--rule)] bg-[var(--paper-2)] p-4 leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--accent)] focus:outline-none"
-              />
-              <div className="mt-4 flex items-center justify-between">
-                <span className="numeral text-2xs text-[var(--ink-3)]">
-                  {text.trim() ? `${text.trim().split(/\s+/).length} words` : 'Empty'}
+                <p className="display mt-2 text-[1.375rem] leading-[1.05] text-[#152044]">
+                  What is spaced
+                  <br />
+                  repetition?
+                </p>
+                <span className="mt-2.5 inline-block rounded-[8px] bg-[#edf2ff] px-2 py-1 text-[0.6875rem] text-[#2344b4]">
+                  Reveal answer
                 </span>
-                <button
-                  onClick={() => text.trim() && onProcess(text)}
-                  disabled={!text.trim()}
-                  className="h-12 rounded-[6px] bg-[var(--accent)] px-6 text-xs font-semibold text-white sm:h-10 transition-[background-color,transform] duration-150 hover:bg-[var(--accent-strong)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Make a study set
-                </button>
               </div>
-            </>
-          )}
+            </div>
+
+            <div className="relative max-w-[30rem]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.13] px-3 py-1 text-2xs uppercase tracking-[0.12em] text-white">
+                <Sparkles size={13} className="text-[var(--hero-mark)]" />
+                AI study companion
+              </span>
+              <h2 className="display display-xl mt-4 text-[2.75rem] leading-[1.02] text-white sm:text-[3.4375rem]">
+                Read it once.
+                <br />
+                <span className="text-[var(--hero-mark)]">Know it for good.</span>
+              </h2>
+              <p className="mt-4 max-w-[28.75rem] text-base leading-relaxed text-[var(--hero-ink)]">
+                Turn notes, slides, or lecture recordings into study guides, flashcards, and quizzes.
+              </p>
+
+              {!hasSets && (
+                <button
+                  onClick={onLoadDemo}
+                  className="mt-6 inline-flex items-center gap-2 rounded-[10px] bg-white px-4 py-2.5 text-[0.8125rem] text-[var(--accent)] transition-transform duration-150 hover:-translate-y-px active:scale-[0.98]"
+                >
+                  <Sparkles size={14} />
+                  Open the demo set — no API key needed
+                </button>
+              )}
+            </div>
+            {/* How a set comes together, in the room between the words and the cards. */}
+            <ol
+              aria-label="How it works"
+              className="absolute left-[40%] top-1/2 hidden w-[16.5rem] -translate-y-1/2 min-[1720px]:block"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute bottom-7 left-[1.4rem] top-7 border-l border-dashed border-white/30"
+              />
+              {(
+                [
+                  [Upload, 'Drop in your material', 'Notes, slides or a recording'],
+                  [BookOpen, 'Get a study guide', 'Summary, outline and glossary'],
+                  [Layers, 'Review at the right time', 'Cards come back as you forget'],
+                ] as const
+              ).map(([Icon, name, line], i) => (
+                <li
+                  key={name}
+                  className={`relative flex items-center gap-3 rounded-[14px] border border-white/15 bg-white/[0.09] px-3 py-2.5 backdrop-blur-sm ${
+                    i ? 'mt-3' : ''
+                  } ${i === 1 ? 'translate-x-5' : ''}`}
+                >
+                  <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[var(--hero-mark)] text-[#183bbc]">
+                    <Icon size={15} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.8125rem] text-white">{name}</span>
+                    <span className="block text-[0.6875rem] text-[var(--hero-ink)]">{line}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </header>
+
+          <div data-reveal className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23.375rem]">
+            {/* Add study material */}
+            <section className="rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] p-5 sm:p-6">
+              <h2 className="display text-[1.5625rem] text-[var(--ink)]">Add study material</h2>
+              <p className="mt-1 text-sm text-[var(--ink-2)]">
+                Upload a file or paste your notes to get started.
+              </p>
+
+              <div className="mt-4 inline-flex gap-1 rounded-[11px] bg-[var(--paper-3)] p-1" role="tablist">
+                {(
+                  [
+                    ['file', 'Upload a file', Upload],
+                    ['text', 'Paste text', PenLine],
+                  ] as const
+                ).map(([value, label, Icon]) => (
+                  <button
+                    key={value}
+                    onClick={() => setMode(value)}
+                    aria-pressed={mode === value}
+                    className={`flex items-center gap-2 rounded-[8px] border px-3 py-1.5 text-[0.8125rem] transition-colors duration-150 ${
+                      mode === value
+                        ? 'border-[var(--rule)] bg-[var(--paper-2)] text-[var(--accent)]'
+                        : 'border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    <Icon size={15} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4">
+                {mode === 'file' ? (
+                  <>
+                    <div
+                      onDragEnter={e => {
+                        e.preventDefault();
+                        setDragging(true);
+                      }}
+                      onDragOver={e => e.preventDefault()}
+                      onDragLeave={e => {
+                        e.preventDefault();
+                        setDragging(false);
+                      }}
+                      onDrop={e => {
+                        e.preventDefault();
+                        setDragging(false);
+                        const file = e.dataTransfer.files?.[0];
+                        if (file) handleFile(file);
+                      }}
+                      onClick={() => fileInput.current?.click()}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          fileInput.current?.click();
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Choose a file to upload, or drop one here"
+                      className={`flex cursor-pointer flex-col items-center rounded-[15px] border border-dashed px-5 py-10 text-center transition-colors duration-150 sm:py-12 ${
+                        dragging
+                          ? 'border-[var(--accent)] bg-[var(--accent-wash)]'
+                          : 'border-[var(--accent-line)] bg-[color-mix(in_srgb,var(--accent-wash)_45%,var(--paper-2))] hover:bg-[var(--accent-wash)]'
+                      }`}
+                    >
+                      <input
+                        ref={fileInput}
+                        type="file"
+                        accept={ACCEPT}
+                        className="hidden"
+                        onChange={e => {
+                          const file = e.target.files?.[0];
+                          if (file) handleFile(file);
+                          e.target.value = '';
+                        }}
+                      />
+
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-[var(--accent-wash)] text-[var(--accent)]">
+                        <Upload size={20} />
+                      </span>
+
+                      {/* A finger cannot drag a file in, so a touch screen is asked
+                          for the one gesture it does have. */}
+                      <p className="mt-3 text-base text-[var(--ink)]">
+                        {dragging ? (
+                          'Let go to add it'
+                        ) : (
+                          <>
+                            <span className="pointer-coarse:hidden">Drag and drop a file here</span>
+                            <span className="hidden pointer-coarse:inline">Tap to choose a file</span>
+                          </>
+                        )}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--ink-2)]">
+                        <span className="pointer-coarse:hidden">or select a file from your device</span>
+                        <span className="hidden pointer-coarse:inline">from the files on your phone</span>
+                      </p>
+
+                      <span className="mt-3 rounded-[9px] bg-[var(--accent-fill)] px-4 py-2 text-[0.8125rem] text-white">
+                        Choose file
+                      </span>
+
+                      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                        {['PDF', 'DOCX', 'PPTX', 'MP3', 'M4A', 'MP4'].map(ext => (
+                          <span key={ext} className="rounded-[5px] bg-[var(--paper-3)] px-1.5 py-0.5 text-[0.625rem] text-[var(--ink-2)]">
+                            {ext}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {fileError && (
+                      <div className="mt-4">
+                        <Banner tone="error" onDismiss={() => setFileError(null)}>
+                          {fileError}
+                        </Banner>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="paste" className="sr-only">
+                      Your notes
+                    </label>
+                    <textarea
+                      id="paste"
+                      value={text}
+                      onChange={e => setText(e.target.value)}
+                      placeholder="Paste anything you need to learn. Markdown works."
+                      className="read h-56 w-full resize-none rounded-[15px] border border-[var(--rule)] bg-[var(--paper)] p-4 text-sm leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    <div className="mt-3 flex items-center justify-between">
+                      <span className="numeral text-xs text-[var(--ink-2)]">
+                        {text.trim() ? `${text.trim().split(/\s+/).length} words` : 'Empty'}
+                      </span>
+                      <button
+                        onClick={() => text.trim() && onProcess(text)}
+                        disabled={!text.trim()}
+                        className="h-11 rounded-[10px] bg-[var(--accent-fill)] px-5 text-[0.8125rem] text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10"
+                      >
+                        Make a study set
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </section>
+
+            {/* What a set turns into */}
+            <section className="rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] p-5 sm:p-6">
+              <h2 className="display text-[1.5625rem] text-[var(--ink)]">What you’ll get</h2>
+              <p className="mt-1 text-sm text-[var(--ink-2)]">Four ways to work with your material.</p>
+              <ul className="mt-5 space-y-4">
+                {tools.map(([Icon, name, line, bg, fg]) => (
+                  <li key={name} className="flex items-center gap-3">
+                    <span
+                      className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px]"
+                      style={{ background: bg, color: fg }}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    <span>
+                      <span className="block text-sm text-[var(--ink)]">{name}</span>
+                      <span className="block text-xs text-[var(--ink-2)]">{line}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <p data-reveal className="flex items-center gap-2 text-xs text-[var(--ink-2)]">
+            <Mic size={14} />
+            Recording directly in CocoStudy is coming.
+          </p>
         </div>
       </div>
     </div>

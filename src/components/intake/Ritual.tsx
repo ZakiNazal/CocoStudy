@@ -196,7 +196,7 @@ export default function Ritual({ status }: RitualProps) {
         </span>
         <span className="h-px w-8" style={{ background: 'var(--rule)' }} />
         <p
-          className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink)]"
+          className="font-mono text-xs text-[var(--ink)]"
           role="status"
           aria-live="polite"
         >

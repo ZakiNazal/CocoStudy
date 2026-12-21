@@ -59,7 +59,7 @@ export default function CardCustomizeModal({
         className="absolute inset-0 cursor-default bg-black/40 backdrop-blur-xs"
       />
 
-      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[6px] border border-[var(--rule)] bg-[var(--paper-2)] p-6 shadow-xl sm:p-8">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[14px] border border-[var(--rule)] bg-[var(--paper-2)] p-6 shadow-xl sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="display text-xl font-bold">Rebuild the deck</h2>
@@ -70,7 +70,7 @@ export default function CardCustomizeModal({
           <button
             onClick={() => !isGenerating && onClose()}
             aria-label="Close"
-            className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
+            className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
           >
             <X size={17} />
           </button>
@@ -85,9 +85,9 @@ export default function CardCustomizeModal({
                 key={n}
                 onClick={() => set(n)}
                 aria-pressed={draft === n}
-                className={`numeral h-10 w-12 rounded-[4px] border text-sm font-semibold transition-colors ${
+                className={`numeral h-10 w-12 rounded-[10px] border text-sm font-semibold transition-colors ${
                   draft === n
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                    ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
                     : 'border-[var(--rule)] text-[var(--ink-2)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                 }`}
               >
@@ -96,12 +96,12 @@ export default function CardCustomizeModal({
             ))}
           </div>
 
-          <div className="mt-3 flex items-center gap-1 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] p-0.5">
+          <div className="mt-3 flex items-center gap-1 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-0.5">
             <button
               onClick={() => set(draft - 1)}
               disabled={draft <= MIN_CARDS}
               aria-label="One fewer card"
-              className="flex h-9 w-9 items-center justify-center rounded-[3px] text-[var(--ink-2)] hover:bg-[var(--paper-3)] disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:bg-[var(--paper-3)] disabled:opacity-30"
             >
               <Minus size={15} />
             </button>
@@ -110,7 +110,7 @@ export default function CardCustomizeModal({
               onClick={() => set(draft + 1)}
               disabled={draft >= MAX_CARDS}
               aria-label="One more card"
-              className="flex h-9 w-9 items-center justify-center rounded-[3px] text-[var(--ink-2)] hover:bg-[var(--paper-3)] disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:bg-[var(--paper-3)] disabled:opacity-30"
             >
               <Plus size={15} />
             </button>
@@ -124,7 +124,7 @@ export default function CardCustomizeModal({
           */}
         {studied > 0 && (
           <p
-            className="mt-5 flex items-start gap-2 rounded-[4px] border px-3 py-2.5 text-xs leading-relaxed"
+            className="mt-5 flex items-start gap-2 rounded-[10px] border px-3 py-2.5 text-xs leading-relaxed"
             style={{ borderColor: 'var(--yellow)', background: 'var(--yellow-wash)' }}
           >
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
@@ -148,7 +148,7 @@ export default function CardCustomizeModal({
           <button
             onClick={onClose}
             disabled={isGenerating}
-            className="rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2.5 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] disabled:opacity-50"
+            className="rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2.5 font-mono text-2xs font-semibold text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -158,7 +158,7 @@ export default function CardCustomizeModal({
               void onGenerate(draft);
             }}
             disabled={isGenerating}
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-5 py-2.5 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:bg-[var(--accent-strong)] active:scale-[0.98] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[var(--accent-fill)] px-5 py-2.5 font-mono text-2xs font-semibold text-white transition-all hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] disabled:opacity-60"
           >
             {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
             {isGenerating ? 'Writing cards' : `Write ${draft} cards`}
