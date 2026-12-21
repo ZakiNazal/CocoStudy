@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { Check, Edit3, HelpCircle, ListChecks, RotateCcw, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, Edit3, HelpCircle, ListChecks, RotateCcw, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { gsap, DUR, EASE, STAGGER, shouldAnimate } from '../../lib/motion';
 import {
   UNANSWERED,
   isAnswered,
   isCorrect,
-  scoreInk,
   scoreVerdict,
   unansweredCount,
 } from '../../lib/quiz';
-import { inkVar } from '../../lib/mastery';
 import { createQuiz } from '../../lib/quizGenerator';
-import TickStrip, { type TickTone } from '../ui/TickStrip';
+import type { TickTone } from '../ui/TickStrip';
 import Banner from '../ui/Banner';
 import QuizCustomizeModal from './QuizCustomizeModal';
 import type { QuizAttempt, QuizOptions, QuizQuestion } from '../../types';
@@ -109,7 +107,6 @@ export default function QuizView({
   }, [quiz, answers, essayGrades]);
 
   const left = unansweredCount(answers, quiz);
-  const ink = scoreInk(score, quiz.length);
 
   const ticks: TickTone[] = quiz.map((question, i) => {
     const ans = answers[i] ?? (question.type === 'essay' ? '' : UNANSWERED);
@@ -207,18 +204,20 @@ export default function QuizView({
   if (quiz.length === 0) {
     return (
       <div className="flex h-full items-center justify-center px-6">
-        <div className="max-w-md text-center">
-          <Sparkles className="mx-auto text-[var(--accent)]" size={28} />
-          <p className="display mt-3 text-xl font-bold">No quiz generated yet</p>
+        <div className="max-w-md rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] px-8 py-10 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--yellow-wash)] text-[var(--yellow-ink)]">
+            <Sparkles size={22} />
+          </span>
+          <p className="display mt-4 text-[1.5625rem] text-[var(--ink)]">No quiz yet</p>
           <p className="mt-2 text-sm text-[var(--ink-2)]">
             Configure your question types and length to generate a personalized study quiz.
           </p>
           <button
             onClick={() => setIsCustomizeOpen(true)}
-            className="mt-5 inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-[var(--accent-strong)]"
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-[10px] bg-[var(--accent-fill)] px-5 text-[0.8125rem] text-white hover:bg-[var(--accent-fill-hover)]"
           >
             <Sparkles size={14} />
-            Customize & Generate
+            Choose questions and generate
           </button>
         </div>
 
@@ -235,9 +234,32 @@ export default function QuizView({
     );
   }
 
+  const answeredCount = quiz.length - left;
+  const percent = Math.round((score / quiz.length) * 100);
+  const missed = graded ? quiz.map((q, i) => [q, i] as const).filter(([, i]) => ticks[i] === 'pink') : [];
+
+  const jumpTo = (i: number) => {
+    const el = scroller.current?.querySelector<HTMLElement>(`[data-question="${i}"]`);
+    const pane = scroller.current;
+    if (!el || !pane) return;
+    pane.scrollTo({
+      top: pane.scrollTop + el.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16,
+      behavior: shouldAnimate() ? 'smooth' : 'auto',
+    });
+  };
+
+  const tile: Record<TickTone, [string, string]> = {
+    empty: ['var(--paper-3)', 'var(--ink-2)'],
+    current: ['var(--paper-2)', 'var(--accent)'],
+    ink: ['var(--accent-wash)', 'var(--accent)'],
+    green: ['var(--green-wash)', 'var(--green-ink)'],
+    pink: ['var(--pink-wash)', 'var(--pink-ink)'],
+    yellow: ['var(--yellow-wash)', 'var(--yellow-ink)'],
+    cyan: ['var(--accent-wash)', 'var(--accent)'],
+  };
+
   return (
-    <div className="flex h-full flex-col">
-      {/* Customize Modal */}
+    <div ref={scroller} className="pb-safe [--pb-base:3rem] h-full overflow-y-auto px-4 pt-1 sm:px-8 md:px-11">
       <QuizCustomizeModal
         isOpen={isCustomizeOpen}
         onClose={() => setIsCustomizeOpen(false)}
@@ -248,375 +270,329 @@ export default function QuizView({
         hasExistingQuiz={quiz.length > 0}
       />
 
-      {/* Status rail */}
-      <div className="shrink-0 border-b border-[var(--rule)] bg-[var(--paper-2)] px-4 py-3 sm:px-10">
-        <div className="mx-auto max-w-2xl">
-          <div className="flex items-baseline justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="label">{graded ? 'Marked' : 'Quiz'}</span>
-              <button
-                onClick={() => setIsCustomizeOpen(true)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-[4px] border border-[var(--rule)] bg-[var(--paper-2)] px-3 py-1 font-mono text-2xs uppercase tracking-[0.08em] text-[var(--ink-2)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:min-h-0 sm:px-2.5 dark:bg-[var(--paper)]"
-              >
-                <SlidersHorizontal size={11} />
-                <span>Customize</span>
-              </button>
-            </div>
-
-            <span className="numeral whitespace-nowrap text-2xs text-[var(--ink-3)]">
-              {graded
-                ? `${score} of ${quiz.length} correct`
-                : `${quiz.length - left} of ${quiz.length} answered`}
-            </span>
-          </div>
-
-          <TickStrip
-            className="mt-2"
-            ticks={ticks}
-            summary={
-              graded
-                ? `${score} of ${quiz.length} questions correct.`
-                : `${quiz.length - left} of ${quiz.length} questions answered.`
-            }
-          />
-        </div>
-      </div>
-
-      <div ref={scroller} className="pb-safe [--pb-base:2rem] sm:[--pb-base:6rem] min-h-0 flex-1 overflow-y-auto px-4 pt-8 sm:px-10">
-        <div className="mx-auto max-w-2xl">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23.375rem]">
+        <div className="min-w-0 space-y-5">
           {generationError && (
-            <div className="mb-6">
-              <Banner tone="error" onDismiss={() => setGenerationError(null)}>
-                {generationError}
-              </Banner>
-            </div>
-          )}
-          {graded && (
-            <div
-              ref={result}
-              className="mb-10 rounded-[6px] border border-[var(--rule)] bg-[var(--paper-2)] p-6"
-              style={{ borderLeftWidth: 4, borderLeftColor: inkVar(ink) }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="label">Results</span>
-                <span className="numeral text-2xs font-semibold text-[var(--ink-3)]">
-                  {Math.round((score / quiz.length) * 100)}% Accuracy
-                </span>
-              </div>
-
-              <p className="display mt-2 text-3xl font-extrabold text-[var(--ink)]">
-                <span className="numeral">{score}</span>
-                <span className="text-[var(--ink-3)]">/{quiz.length}</span>
-              </p>
-              <p className="mt-2 text-sm text-[var(--ink-2)]">
-                {scoreVerdict(score, quiz.length)}
-              </p>
-
-              {attempts.length > 1 && (
-                <p className="numeral mt-3 text-2xs text-[var(--ink-3)]">
-                  Best of {attempts.length} attempts: {best}/{quiz.length}
-                </p>
-              )}
-
-              {/* Action Buttons: Try Again (Pop-up with same settings) and Retake same */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={handleTryAgainWithModal}
-                  className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-4 py-2 font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-white transition-all hover:bg-[var(--accent-strong)] active:scale-[0.98]"
-                >
-                  <Sparkles size={13} />
-                  Try Again (New Questions)
-                </button>
-
-                <button
-                  onClick={retakeSame}
-                  className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2 font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-[var(--ink)] transition-colors hover:border-[var(--ink)] active:scale-[0.98]"
-                >
-                  <RotateCcw size={13} />
-                  Retake Same
-                </button>
-              </div>
-            </div>
+            <Banner tone="error" onDismiss={() => setGenerationError(null)}>
+              {generationError}
+            </Banner>
           )}
 
-          <ol className="space-y-12">
+          <ol className="space-y-5">
             {quiz.map((question, qi) => {
               const currentAnswer = answers[qi] ?? (question.type === 'essay' ? '' : UNANSWERED);
               const qType = question.type || 'mcq';
+              const TypeIcon = qType === 'essay' ? Edit3 : qType === 'true_false' ? HelpCircle : ListChecks;
+              const typeLabel =
+                qType === 'essay' ? 'Short answer' : qType === 'true_false' ? 'True or false' : 'Multiple choice';
+              const choices = qType === 'true_false' ? ['True', 'False'] : question.options;
 
               return (
-                <li key={question.id} data-question>
-                  <div className="flex gap-4">
-                    {/* Question Number */}
-                    <span
-                      className="numeral shrink-0 pt-1 font-mono text-sm font-bold"
-                      style={{
-                        color: !isAnswered(question, currentAnswer)
-                          ? 'var(--ink-3)'
-                          : 'var(--ink)',
-                      }}
-                    >
-                      {String(qi + 1).padStart(2, '0')}
+                <li
+                  key={question.id}
+                  data-question={qi}
+                  className="rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] p-5 sm:p-6"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-[0.625rem] uppercase tracking-[0.12em] text-[var(--accent)]">
+                      <TypeIcon size={12} />
+                      {typeLabel}
                     </span>
+                    <span className="text-xs text-[var(--ink-2)]">
+                      Question {qi + 1} of {quiz.length}
+                    </span>
+                  </div>
 
-                    <div className="min-w-0 flex-1">
-                      {/* Badge for Type */}
-                      <div className="mb-2 flex items-center gap-2">
-                        {qType === 'mcq' && (
-                          <span className="inline-flex items-center gap-1 rounded-[3px] bg-[var(--paper-3)] px-1.5 py-0.5 font-mono text-2xs text-[var(--ink-3)]">
-                            <ListChecks size={10} /> Multiple Choice
-                          </span>
-                        )}
-                        {qType === 'true_false' && (
-                          <span className="inline-flex items-center gap-1 rounded-[3px] bg-[var(--paper-3)] px-1.5 py-0.5 font-mono text-2xs text-[var(--ink-3)]">
-                            <HelpCircle size={10} /> True / False
-                          </span>
-                        )}
-                        {qType === 'essay' && (
-                          <span className="inline-flex items-center gap-1 rounded-[3px] bg-[var(--accent)]/10 px-1.5 py-0.5 font-mono text-2xs font-semibold text-[var(--accent)]">
-                            <Edit3 size={10} /> Essay / Short Answer
-                          </span>
-                        )}
-                      </div>
+                  <fieldset className="mt-2">
+                    <legend className="display text-[1.375rem] leading-[1.32] text-[var(--ink)] sm:text-[1.5rem]">
+                      {question.question}
+                    </legend>
 
-                      <fieldset>
-                        <legend className="text-base font-semibold leading-snug text-[var(--ink)]">
-                          {question.question}
-                        </legend>
+                    {qType !== 'essay' && (
+                      <div className={`mt-4 ${qType === 'true_false' ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5'}`}>
+                        {choices.map((option, oi) => {
+                          const picked = currentAnswer === oi;
+                          const correct = oi === question.correctAnswerIndex;
+                          const state = graded
+                            ? correct
+                              ? 'right'
+                              : picked
+                                ? 'wrong'
+                                : 'rest'
+                            : picked
+                              ? 'picked'
+                              : 'idle';
+                          const look = {
+                            idle: ['var(--paper-2)', 'var(--rule)', 'var(--ink)', 'var(--paper-3)', 'var(--ink-2)'],
+                            picked: ['var(--accent-wash)', 'var(--accent)', 'var(--ink)', 'var(--accent-fill)', '#ffffff'],
+                            right: ['var(--green-wash)', 'var(--green)', 'var(--green-ink)', 'var(--green-ink)', '#ffffff'],
+                            wrong: ['var(--pink-wash)', 'var(--pink)', 'var(--pink-ink)', 'var(--pink-ink)', '#ffffff'],
+                            rest: ['var(--paper-2)', 'var(--rule)', 'var(--ink-2)', 'var(--paper-3)', 'var(--ink-3)'],
+                          }[state];
 
-                        {/* --- RENDER 1: Multiple Choice Options --- */}
-                        {qType === 'mcq' && (
-                          <div className="mt-4 space-y-2">
-                            {question.options.map((option, oi) => {
-                              const picked = currentAnswer === oi;
-                              const correct = oi === question.correctAnswerIndex;
-
-                              let border = 'var(--rule)';
-                              let wash: string | undefined;
-                              let text = 'var(--ink-2)';
-                              let chipBg = 'transparent';
-                              let chipText = 'var(--ink-3)';
-
-                              if (graded) {
-                                if (correct) {
-                                  border = 'var(--ink)';
-                                  wash = 'var(--green-wash)';
-                                  text = 'var(--ink)';
-                                  chipBg = 'var(--ink)';
-                                  chipText = 'var(--paper)';
-                                } else if (picked) {
-                                  border = 'var(--ink)';
-                                  wash = 'var(--pink-wash)';
-                                  text = 'var(--ink)';
-                                  chipBg = 'var(--ink)';
-                                  chipText = 'var(--paper)';
-                                } else {
-                                  text = 'var(--ink-3)';
-                                }
-                              } else if (picked) {
-                                border = 'var(--ink)';
-                                text = 'var(--ink)';
-                                chipBg = 'var(--ink)';
-                                chipText = 'var(--paper)';
-                              }
-
-                              return (
-                                <button
-                                  key={oi}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={picked}
-                                  disabled={graded}
-                                  onClick={() => {
-                                    const next = [...answers];
-                                    next[qi] = oi;
-                                    setAnswers(next);
-                                  }}
-                                  className={`flex w-full items-start gap-3 rounded-[4px] border px-4 py-3 text-left text-sm transition-[border-color,background-color,color] duration-150 ${
-                                    graded ? 'cursor-default' : 'hover:border-[var(--ink-3)]'
-                                  }`}
-                                  style={{ borderColor: border, background: wash, color: text }}
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="numeral flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border text-2xs font-semibold"
-                                    style={{
-                                      borderColor: border,
-                                      background: chipBg,
-                                      color: chipText,
-                                    }}
-                                  >
-                                    {LETTERS[oi] ?? String(oi + 1)}
-                                  </span>
-                                  <span className="flex-1 leading-snug">{option}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {/* --- RENDER 2: True / False Buttons --- */}
-                        {qType === 'true_false' && (
-                          <div className="mt-4 grid grid-cols-2 gap-3">
-                            {['True', 'False'].map((label, oi) => {
-                              const picked = currentAnswer === oi;
-                              const correct = oi === question.correctAnswerIndex;
-
-                              let border = 'var(--rule)';
-                              let wash: string | undefined;
-                              let text = 'var(--ink-2)';
-
-                              if (graded) {
-                                if (correct) {
-                                  border = 'var(--ink)';
-                                  wash = 'var(--green-wash)';
-                                  text = 'var(--ink)';
-                                } else if (picked) {
-                                  border = 'var(--ink)';
-                                  wash = 'var(--pink-wash)';
-                                  text = 'var(--ink)';
-                                } else {
-                                  text = 'var(--ink-3)';
-                                }
-                              } else if (picked) {
-                                border = 'var(--accent)';
-                                wash = 'color-mix(in srgb, var(--accent) 6%, transparent)';
-                                text = 'var(--ink)';
-                              }
-
-                              return (
-                                <button
-                                  key={label}
-                                  type="button"
-                                  disabled={graded}
-                                  onClick={() => {
-                                    const next = [...answers];
-                                    next[qi] = oi;
-                                    setAnswers(next);
-                                  }}
-                                  className={`flex items-center justify-center gap-2 rounded-[4px] border py-3 px-4 font-mono text-sm font-bold transition-all ${
-                                    graded ? 'cursor-default' : 'hover:border-[var(--ink-3)]'
-                                  }`}
-                                  style={{ borderColor: border, background: wash, color: text }}
-                                >
-                                  {label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {/* --- RENDER 3: Essay / Short Answer --- */}
-                        {qType === 'essay' && (
-                          <div className="mt-4 space-y-3">
-                            <textarea
-                              rows={3}
+                          return (
+                            <button
+                              key={oi}
+                              type="button"
+                              role="radio"
+                              aria-checked={picked}
                               disabled={graded}
-                              value={typeof currentAnswer === 'string' ? currentAnswer : ''}
-                              onChange={e => {
+                              onClick={() => {
                                 const next = [...answers];
-                                next[qi] = e.target.value;
+                                next[qi] = oi;
                                 setAnswers(next);
                               }}
-                              placeholder="Type your explanation or response in your own words..."
-                              className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper-2)] p-3 text-sm leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--accent)] focus:outline-none disabled:bg-[var(--paper-3)]"
-                            />
-
-                            {/* When graded, show Sample Answer, Key Points and Self-Grading */}
-                            {graded && (
-                              <div className="rounded-[6px] border border-[var(--rule)] bg-[var(--paper-3)]/60 p-4 space-y-3">
-                                {question.sampleAnswer && (
-                                  <div>
-                                    <span className="font-mono text-2xs font-bold uppercase tracking-[0.08em] text-[var(--accent)]">
-                                      Model / Sample Answer
-                                    </span>
-                                    <p className="mt-1 text-sm leading-relaxed text-[var(--ink)]">
-                                      {question.sampleAnswer}
-                                    </p>
-                                  </div>
+                              className={`flex w-full items-center gap-3 rounded-[12px] border px-3.5 py-3 text-left transition-[border-color,background-color] duration-150 ${
+                                graded ? 'cursor-default' : 'hover:border-[var(--accent-line)]'
+                              }`}
+                              style={{ background: look[0], borderColor: look[1], color: look[2], borderWidth: state === 'right' || state === 'wrong' || state === 'picked' ? 1.5 : 1 }}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-[0.8125rem]"
+                                style={{ background: look[3], color: look[4] }}
+                              >
+                                {state === 'right' ? (
+                                  <Check size={15} strokeWidth={2.5} />
+                                ) : state === 'wrong' ? (
+                                  <X size={15} strokeWidth={2.5} />
+                                ) : qType === 'true_false' ? (
+                                  option[0]
+                                ) : (
+                                  (LETTERS[oi] ?? String(oi + 1))
                                 )}
+                              </span>
+                              <span className="flex-1 text-[0.9375rem] leading-snug">{option}</span>
+                              {graded && picked && (
+                                <span className="shrink-0 text-2xs">Your answer</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                                {question.keyPoints && question.keyPoints.length > 0 && (
-                                  <div>
-                                    <span className="font-mono text-2xs font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-                                      Key Points to Check
-                                    </span>
-                                    <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-[var(--ink-2)]">
-                                      {question.keyPoints.map((kp, kpi) => (
-                                        <li key={kpi}>{kp}</li>
-                                      ))}
-                                    </ul>
-                                  </div>
-                                )}
+                    {qType === 'essay' && (
+                      <div className="mt-4 space-y-3">
+                        <textarea
+                          rows={3}
+                          disabled={graded}
+                          value={typeof currentAnswer === 'string' ? currentAnswer : ''}
+                          onChange={e => {
+                            const next = [...answers];
+                            next[qi] = e.target.value;
+                            setAnswers(next);
+                          }}
+                          placeholder="Answer in your own words…"
+                          className="read w-full rounded-[12px] border border-[var(--rule)] bg-[var(--paper)] p-3.5 text-sm leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-80"
+                        />
 
-                                {/* Self-Evaluation Check */}
-                                <div className="pt-2 border-t border-[var(--rule)] flex items-center justify-between">
-                                  <span className="font-mono text-2xs text-[var(--ink-3)]">
-                                    Self-Evaluation:
-                                  </span>
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => setEssayGrade(qi, true)}
-                                      className={`inline-flex items-center gap-1 rounded-[3px] border px-2.5 py-1 font-mono text-2xs font-semibold transition-colors ${
-                                        essayGrades[qi] === true
-                                          ? 'border-[var(--green)] bg-[var(--green-wash)] text-[var(--ink)]'
-                                          : 'border-[var(--rule)] bg-[var(--paper-2)] dark:bg-[var(--paper)] text-[var(--ink-2)] hover:border-[var(--green)]'
-                                      }`}
-                                    >
-                                      <Check size={12} /> Got It
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setEssayGrade(qi, false)}
-                                      className={`inline-flex items-center gap-1 rounded-[3px] border px-2.5 py-1 font-mono text-2xs font-semibold transition-colors ${
-                                        essayGrades[qi] === false
-                                          ? 'border-[var(--pink)] bg-[var(--pink-wash)] text-[var(--ink)]'
-                                          : 'border-[var(--rule)] bg-[var(--paper-2)] dark:bg-[var(--paper)] text-[var(--ink-2)] hover:border-[var(--pink)]'
-                                      }`}
-                                    >
-                                      <X size={12} /> Review
-                                    </button>
-                                  </div>
-                                </div>
+                        {graded && (
+                          <div className="space-y-3 rounded-[12px] border border-[var(--rule)] bg-[var(--paper)] p-4">
+                            {question.sampleAnswer && (
+                              <div>
+                                <span className="label text-[var(--accent)]">Model answer</span>
+                                <p className="read mt-1 text-sm leading-relaxed text-[var(--ink)]">
+                                  {question.sampleAnswer}
+                                </p>
                               </div>
                             )}
+
+                            {question.keyPoints && question.keyPoints.length > 0 && (
+                              <div>
+                                <span className="label">Key points to check</span>
+                                <ul className="read mt-1 list-disc space-y-1 pl-4 text-[0.8125rem] text-[var(--ink-2)]">
+                                  {question.keyPoints.map((kp, kpi) => (
+                                    <li key={kpi}>{kp}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            <div className="flex items-center justify-between border-t border-[var(--rule)] pt-3">
+                              <span className="text-xs text-[var(--ink-2)]">How did you do?</span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setEssayGrade(qi, true)}
+                                  className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs transition-colors ${
+                                    essayGrades[qi] === true
+                                      ? 'bg-[var(--green-ink)] text-white'
+                                      : 'bg-[var(--green-wash)] text-[var(--green-ink)]'
+                                  }`}
+                                >
+                                  <Check size={12} /> Got it
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEssayGrade(qi, false)}
+                                  className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs transition-colors ${
+                                    essayGrades[qi] === false
+                                      ? 'bg-[var(--pink-ink)] text-white'
+                                      : 'bg-[var(--pink-wash)] text-[var(--pink-ink)]'
+                                  }`}
+                                >
+                                  <X size={12} /> Review
+                                </button>
+                              </div>
+                            </div>
                           </div>
                         )}
-                      </fieldset>
+                      </div>
+                    )}
+                  </fieldset>
 
-                      {/* Explanation displayed after grading */}
-                      {graded && question.explanation && (
-                        <p className="mt-3 text-xs leading-relaxed text-[var(--ink-2)]">
+                  {graded && question.explanation && (
+                    <div className="mt-4 flex gap-3 rounded-[12px] bg-[var(--accent-wash)] px-4 py-3.5">
+                      <Sparkles size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
+                      <div>
+                        <p className="text-sm text-[var(--ink)]">
+                          {ticks[qi] === 'green' ? 'Why this is right' : 'Why'}
+                        </p>
+                        <p className="read mt-0.5 text-[0.8125rem] leading-[1.6] text-[var(--ink-2)]">
                           {question.explanation}
                         </p>
-                      )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </li>
               );
             })}
           </ol>
 
-          {/* Submit button when not graded. Stacked on a phone: the count reads
+          {/* Submit when not yet marked. Stacked on a phone: the count reads
               above the button rather than squeezing it to half a thumb. */}
           {!graded && (
-            <div className="mt-12 flex flex-col gap-3 border-t border-[var(--rule)] pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <span className="font-mono text-2xs text-[var(--ink-3)]">
-                {left > 0 ? `${left} unanswered remaining` : 'All questions answered'}
+            <div className="flex flex-col gap-3 rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-[0.8125rem] text-[var(--ink-2)]">
+                {left > 0 ? `${left} unanswered` : 'All questions answered'}
               </span>
-
               <button
                 onClick={submit}
                 disabled={left === quiz.length}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--accent)] px-6 font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-white transition-all hover:bg-[var(--accent-strong)] active:scale-[0.98] disabled:opacity-50 sm:h-10 sm:w-auto"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--accent-fill)] px-5 text-[0.8125rem] text-white transition-colors hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] disabled:opacity-50 sm:h-10 sm:w-auto"
               >
-                Submit Quiz
+                Submit quiz
+                <ArrowRight size={15} />
               </button>
             </div>
           )}
         </div>
+
+        {/* Score panel */}
+        <aside ref={result} className="space-y-5 xl:sticky xl:top-0">
+          <div className="rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] p-5 sm:p-6">
+            <h2 className="display text-[1.5625rem] text-[var(--ink)]">{graded ? 'Your score' : 'Your quiz'}</h2>
+            <p className="mt-1 text-sm text-[var(--ink-2)]">
+              {quiz.length} {quiz.length === 1 ? 'question' : 'questions'}
+            </p>
+
+            <p className="mt-4 flex items-baseline gap-2.5">
+              <span className="display numeral whitespace-nowrap text-[2.75rem] leading-none text-[var(--accent)]">
+                {graded ? score : answeredCount} / {quiz.length}
+              </span>
+              <span className="whitespace-nowrap text-sm text-[var(--ink-2)]">
+                {graded ? `${percent}% correct` : 'answered'}
+              </span>
+            </p>
+            {graded && (
+              <p className="mt-2 text-[0.8125rem] leading-snug text-[var(--ink-2)]">
+                {scoreVerdict(score, quiz.length)}
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-wrap gap-1.5" aria-label="Questions">
+              {ticks.map((tone, i) => {
+                const [bg, fg] = tile[tone];
+                return (
+                  <button
+                    key={i}
+                    onClick={() => jumpTo(i)}
+                    aria-label={`Go to question ${i + 1}`}
+                    className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] text-[0.8125rem] transition-transform hover:-translate-y-px"
+                    style={{ background: bg, color: fg }}
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-[var(--ink-2)]">
+              {(graded
+                ? [
+                    ['Correct', 'var(--green-ink)'],
+                    ['Missed', 'var(--pink-ink)'],
+                  ]
+                : [
+                    ['Answered', 'var(--accent)'],
+                    ['Not yet', 'var(--ink-3)'],
+                  ]
+              ).map(([label, color]) => (
+                <span key={label} className="flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
+                  {label}
+                </span>
+              ))}
+            </div>
+
+            {attempts.length > 1 && (
+              <p className="mt-3 text-xs text-[var(--ink-2)]">
+                Best of {attempts.length} attempts: {best}/{quiz.length}
+              </p>
+            )}
+
+            {missed.length > 0 && (
+              <>
+                <div className="my-5 border-t border-[var(--rule)]" />
+                <p className="label">To revisit</p>
+                <ul className="mt-3 space-y-2">
+                  {missed.map(([q, i]) => (
+                    <li key={q.id}>
+                      <button
+                        onClick={() => jumpTo(i)}
+                        className="flex w-full items-center gap-2.5 rounded-[12px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2.5 text-left transition-colors hover:border-[var(--accent-line)]"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 text-[0.8125rem] text-[var(--ink)]">{q.question}</span>
+                          <span className="text-xs text-[var(--ink-2)]">Question {i + 1}</span>
+                        </span>
+                        <span className="shrink-0 rounded-full bg-[var(--pink-wash)] px-2 py-0.5 text-2xs text-[var(--pink-ink)]">
+                          Missed
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            <div className="mt-5 space-y-2.5">
+              {graded && (
+                <>
+                  <button
+                    onClick={handleTryAgainWithModal}
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--accent-fill)] text-[0.8125rem] text-white transition-colors hover:bg-[var(--accent-fill-hover)]"
+                  >
+                    <Sparkles size={15} />
+                    New questions
+                  </button>
+                  <button onClick={retakeSame} className={quizSideButton}>
+                    <RotateCcw size={15} className="text-[var(--ink-2)]" />
+                    Retake these
+                  </button>
+                </>
+              )}
+              <button onClick={() => setIsCustomizeOpen(true)} className={quizSideButton}>
+                <SlidersHorizontal size={15} className="text-[var(--ink-2)]" />
+                Customize quiz
+              </button>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );
 }
+
+const quizSideButton =
+  'flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--rule)] bg-[var(--paper-2)] text-[0.8125rem] text-[var(--ink)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent)]';

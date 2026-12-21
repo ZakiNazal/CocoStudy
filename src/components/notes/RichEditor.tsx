@@ -49,7 +49,7 @@ interface RichEditorProps {
 }
 
 const button =
-  'flex h-9 min-w-9 items-center justify-center gap-1 rounded-[4px] px-2 text-[var(--ink-2)] transition-colors duration-150 hover:bg-[var(--paper-3)] hover:text-[var(--ink)] disabled:opacity-30 disabled:hover:bg-transparent';
+  'flex h-9 min-w-9 items-center justify-center gap-1 rounded-[10px] px-2 text-[var(--ink-2)] transition-colors duration-150 hover:bg-[var(--paper-3)] hover:text-[var(--ink)] disabled:opacity-30 disabled:hover:bg-transparent';
 const active = 'bg-[var(--paper-3)] text-[var(--accent)]';
 
 function Tool({
@@ -342,7 +342,7 @@ export default function RichEditor({ value, onChange }: RichEditorProps) {
   if (!editor) return null;
 
   return (
-    <div className="rounded-[6px] border border-[var(--rule)] bg-[var(--paper-2)]">
+    <div className="rounded-[14px] border border-[var(--rule)] bg-[var(--paper-2)]">
       <Toolbar editor={editor} />
       <TableTools editor={editor} />
       <EditorContent editor={editor} />

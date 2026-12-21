@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft } from 'lucide-react';
+import { ChevronRight, FileText, HelpCircle, Layers, MessageCircle, type LucideIcon } from 'lucide-react';
 import { gsap, DUR, EASE, shouldAnimate } from '../lib/motion';
 import { setMastery } from '../lib/mastery';
 import { isDue } from '../lib/srs';
@@ -97,101 +97,86 @@ export default function StudySession({
     { scope: body, dependencies: [tab, browsing] },
   );
 
-  const tabs: { id: Tab; label: string; badge?: number }[] = [
-    { id: 'notes', label: 'Notes' },
-    { id: 'cards', label: 'Cards', badge: due },
-    { id: 'quiz', label: 'Quiz' },
-    { id: 'tutor', label: 'Tutor' },
+  const tabs: { id: Tab; label: string; icon: LucideIcon; badge?: number }[] = [
+    { id: 'notes', label: 'Notes', icon: FileText },
+    { id: 'cards', label: 'Cards', icon: Layers, badge: due },
+    { id: 'quiz', label: 'Quiz', icon: HelpCircle },
+    { id: 'tutor', label: 'CocoTutor', icon: MessageCircle },
   ];
+  const current = tabs.find(t => t.id === tab)!;
+  const kind = { TEXT: 'Text', AUDIO: 'Recording', DOCUMENT: 'Document' }[set.contentType] ?? 'Study';
 
   return (
     <div className="flex h-full flex-col">
+      {/* The workspace bar: where you are, and how far along the set is. */}
       <header className="shrink-0 border-b border-[var(--rule)] bg-[var(--paper-2)]">
         <div
-          className={`flex items-start gap-3 px-4 pb-3 pl-16 pt-4 sm:px-6 md:pl-6 md:pt-5 ${
-            coco ? 'pr-16 sm:pr-6' : ''
-          }`}
+          className={`flex h-[68px] items-center gap-3 pl-16 pr-4 sm:pr-6 md:px-11 ${coco ? 'pr-16 sm:pr-6' : ''
+            }`}
         >
-          <button
-            onClick={onBack}
-            aria-label="Back to library"
-            className="-ml-1 mt-0 flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rule)] text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] md:ml-0 md:mt-1 md:h-8 md:w-8"
-          >
-            <ArrowLeft size={16} />
-          </button>
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-2.5 text-[0.8125rem]">
+            <button
+              onClick={onBack}
+              aria-label="Back to library"
+              className="shrink-0 text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]"
+            >
+              Workspace
+            </button>
+            <ChevronRight size={13} className="shrink-0 text-[var(--ink-3)]" />
+            <span className="truncate text-[var(--ink)]">{set.title}</span>
+          </nav>
 
-          <div className="min-w-0 flex-1">
-            <h2 className="display truncate text-lg">{set.title}</h2>
-            {/*
-             * The provenance line is reference material, not something you read
-             * while studying, so on a phone it gives its row to the title and
-             * the one number that says where you are.
-             */}
-            <div className="mt-0.5 hidden flex-wrap items-center gap-x-3 gap-y-1 sm:flex">
-              <span className="label">{set.contentType}</span>
-              <span className="numeral text-2xs text-[var(--ink-3)]">
-                {new Date(set.createdAt).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </span>
-              <span className="numeral text-2xs text-[var(--ink-3)]">
-                {set.flashcards.length} cards
-              </span>
-            </div>
-            <div className="mt-1 flex items-center gap-2 sm:hidden">
-              <MasteryBar cards={set.flashcards} height={3} className="min-w-0 flex-1" />
-              <span className="numeral shrink-0 text-2xs font-bold text-[var(--ink)]">
-                {mastery}%
-              </span>
-            </div>
-          </div>
-
-          <div className="hidden w-40 shrink-0 sm:block">
-            <div className="flex items-baseline justify-between">
-              <span className="label">Mastered</span>
-              <span className="numeral text-sm font-bold text-[var(--ink)]">{mastery}%</span>
-            </div>
-            <MasteryBar cards={set.flashcards} height={4} className="mt-1.5" />
+          <div className="flex shrink-0 items-center gap-2.5" title={`${mastery}% of cards mastered`}>
+            <MasteryBar cards={set.flashcards} height={5} className="hidden w-28 sm:flex" />
+            <span className="numeral hidden whitespace-nowrap rounded-full bg-[var(--accent-wash)] px-2.5 py-1 text-xs text-[var(--accent)] min-[420px]:inline">
+              {mastery}% mastered
+            </span>
           </div>
         </div>
-
-        {/*
-         * On a phone the four views divide the full width into equal index
-         * tabs, each one a thumb wide; from sm up they sit back on the left as
-         * a normal tab strip.
-         */}
-        <nav
-          className="flex gap-1 overflow-x-auto px-2 no-scrollbar sm:px-6"
-          aria-label="Study views"
-        >
-          {tabs.map(({ id, label, badge }) => (
-            <button
-              key={id}
-              onClick={() => setTab(id)}
-              aria-current={tab === id ? 'page' : undefined}
-              // Tight letterspacing and padding below sm, so all four fit a 320px
-              // phone instead of TUTOR sliding off the edge.
-              className={`-mb-px flex flex-1 shrink-0 items-center justify-center gap-1 border-b-2 px-1 py-3.5 font-mono text-xs uppercase tracking-[0.04em] transition-colors duration-150 sm:flex-none sm:justify-start sm:gap-1.5 sm:px-3 sm:py-2.5 sm:tracking-[0.1em] ${
-                tab === id
-                  ? 'border-[var(--ink)] text-[var(--ink)]'
-                  : 'border-transparent text-[var(--ink-3)] hover:text-[var(--ink-2)]'
-              }`}
-            >
-              {label}
-              {badge ? (
-                <span
-                  className="numeral px-1 text-2xs font-bold text-[var(--ink)]"
-                  style={{ background: 'var(--pink-wash)' }}
-                >
-                  {badge}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </nav>
       </header>
+
+      {/* The set's heading and the four ways into it. */}
+      <div className="shrink-0 px-4 pb-4 pt-5 sm:px-8 md:px-11 md:pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div className="min-w-0">
+            <p className="label text-[var(--accent)]">
+              {current.label} · {kind} set
+            </p>
+            <h1 className="display mt-1.5 line-clamp-2 text-[1.375rem] leading-[1.18] text-[var(--ink)] sm:text-[2.125rem]">
+              {set.title}
+            </h1>
+          </div>
+
+          {/*
+           * On a phone the four views divide the full width; from sm up they
+           * sit beside the title as a segmented control.
+           */}
+          <nav
+            className="flex w-full gap-1 rounded-[11px] bg-[var(--paper-3)] p-1 sm:w-auto"
+            aria-label="Study views"
+          >
+            {tabs.map(({ id, label, icon: Icon, badge }) => (
+              <button
+                key={id}
+                onClick={() => setTab(id)}
+                aria-current={tab === id ? 'page' : undefined}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-[8px] border px-2 py-2 text-[0.8125rem] transition-colors duration-150 sm:flex-none sm:px-3 ${tab === id
+                    ? 'border-[var(--rule)] bg-[var(--paper-2)] text-[var(--accent)]'
+                    : 'border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]'
+                  }`}
+              >
+                <Icon size={15} className="hidden shrink-0 min-[380px]:block" />
+                {label}
+                {badge ? (
+                  <span className="numeral rounded-full bg-[var(--due-wash)] px-1.5 text-2xs leading-[1.4] text-[var(--due-ink)]">
+                    {badge}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
 
       {/*
        * The shell does not scroll. Each panel owns its own scrolling, which is
@@ -201,7 +186,14 @@ export default function StudySession({
       <div ref={body} className="min-h-0 flex-1 overflow-hidden">
         {tab === 'notes' && (
           <div data-panel className="h-full">
-            <NotesView set={set} onUpdateSet={onUpdateSet} />
+            <NotesView
+              set={set}
+              onUpdateSet={onUpdateSet}
+              onOpenTab={next => {
+                setTab(next);
+                setBrowsing(false);
+              }}
+            />
           </div>
         )}
 
@@ -250,6 +242,11 @@ export default function StudySession({
               history={set.chatHistory}
               onHistoryChange={chatHistory => onUpdateSet({ ...set, chatHistory })}
               coco={coco}
+              sources={{
+                sections: (set.summary.match(/^##[ \t]/gm) ?? []).length,
+                cards: set.flashcards.length,
+                questions: set.quiz.length,
+              }}
             />
           </div>
         )}

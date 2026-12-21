@@ -106,7 +106,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
 
   // Shared by the bubble and the panel: below Coco on a phone, above it on sm+.
   const floating =
-    'coco-pop absolute right-0 top-full z-10 mt-2 w-[min(19rem,calc(100vw-1.5rem))] rounded-[6px] border border-[var(--ink)] bg-[var(--paper-2)] text-left shadow-[0_6px_24px_rgba(17,24,39,0.12)] [--coco-pop-from:-6px] sm:bottom-full sm:top-auto sm:mb-2 sm:mt-0 sm:[--coco-pop-from:6px]';
+    'coco-pop absolute right-0 top-full z-10 mt-2 w-[min(19rem,calc(100vw-1.5rem))] rounded-[14px] border border-[var(--ink)] bg-[var(--paper-2)] text-left shadow-[0_6px_24px_rgba(17,24,39,0.12)] [--coco-pop-from:-6px] sm:bottom-full sm:top-auto sm:mb-2 sm:mt-0 sm:[--coco-pop-from:6px]';
   const tail =
     'absolute right-5 h-2.5 w-2.5 rotate-45 border-[var(--ink)] bg-[var(--paper-2)] -top-[6px] border-l border-t sm:top-auto sm:-bottom-[6px] sm:border-l-0 sm:border-t-0 sm:border-b sm:border-r';
 
@@ -120,7 +120,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
         aria-label="Coco, your study helper"
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="group relative flex h-12 w-11 items-end justify-center rounded-[6px] transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 sm:h-[68px] sm:w-[60px]"
+        className="group relative flex h-12 w-11 items-end justify-center rounded-[14px] transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 sm:h-[68px] sm:w-[60px]"
       >
         <CocoSprite mood={mood} className="h-auto w-[39px] sm:w-[52px]" />
       </button>
@@ -150,7 +150,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
                 setBubble(false);
               }}
               aria-label="Dismiss"
-              className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
+              className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
             >
               <X size={14} />
             </button>
@@ -167,7 +167,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
               <button
                 onClick={() => setOpen(false)}
                 aria-label="Close Coco"
-                className="flex h-8 w-8 items-center justify-center rounded-[4px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
+                className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink-3)] hover:bg-[var(--paper-3)] hover:text-[var(--ink)]"
               >
                 <X size={14} />
               </button>
@@ -177,13 +177,13 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
               <p className="text-sm leading-snug text-[var(--ink)]">{line.say}</p>
 
               {tipText && (
-                <div className="mt-3 rounded-[4px] bg-[var(--yellow-wash)]/60 px-3 py-2.5">
+                <div className="mt-3 rounded-[10px] bg-[var(--yellow-wash)]/60 px-3 py-2.5">
                   <div className="flex items-center justify-between">
                     <span className="label text-[var(--ink-2)]">Tip</span>
                     {line.tips.length > 1 && (
                       <button
                         onClick={() => setTip(t => t + 1)}
-                        className="-my-1 rounded-[3px] px-1.5 py-1 font-mono text-2xs text-[var(--ink-2)] hover:text-[var(--ink)]"
+                        className="-my-1 rounded-[8px] px-1.5 py-1 font-mono text-2xs text-[var(--ink-2)] hover:text-[var(--ink)]"
                       >
                         Next tip
                       </button>
@@ -200,7 +200,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
                   <button
                     key={id}
                     onClick={() => act(id)}
-                    className="group flex min-h-11 w-full items-center justify-between rounded-[4px] px-2 text-left text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-3)] sm:min-h-9"
+                    className="group flex min-h-11 w-full items-center justify-between rounded-[10px] px-2 text-left text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-3)] sm:min-h-9"
                   >
                     {label}
                     <ArrowRight
@@ -219,7 +219,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
                   setOpen(false);
                   onHide();
                 }}
-                className="rounded-[3px] px-1.5 py-1 font-mono text-2xs text-[var(--ink-2)] hover:text-[var(--ink)]"
+                className="rounded-[8px] px-1.5 py-1 font-mono text-2xs text-[var(--ink-2)] hover:text-[var(--ink)]"
               >
                 Hide Coco
               </button>

@@ -62,17 +62,17 @@ const components: Components = {
   // `id` is the slug rehype-slug puts on the heading — dropping it here would
   // leave the outline links with nothing to find.
   h1: ({ children, id }) => (
-    <h1 id={id} className="display mt-10 first:mt-0 text-2xl sm:text-3xl">
+    <h1 id={id} className="display mt-10 first:mt-0 text-2xl text-[var(--ink)] sm:text-3xl">
       {children}
     </h1>
   ),
   h2: ({ children, id }) => (
-    <h2 id={id} className="display mt-8 first:mt-0 border-b border-[var(--rule)] pb-2 text-xl">
+    <h2 id={id} className="display mt-8 first:mt-0 border-b border-[var(--rule)] pb-2 text-xl text-[var(--ink)]">
       {children}
     </h2>
   ),
   h3: ({ children, id }) => (
-    <h3 id={id} className="display mt-6 first:mt-0 text-base uppercase tracking-[0.06em]">
+    <h3 id={id} className="display mt-6 first:mt-0 text-lg text-[var(--ink)]">
       {children}
     </h3>
   ),
@@ -110,24 +110,24 @@ const components: Components = {
         type="checkbox"
         checked={checked}
         readOnly
-        className="mt-0.5 h-3 w-3 shrink-0 accent-[var(--ink)]"
+        className="mt-0.5 h-3 w-3 shrink-0 accent-[var(--accent)]"
       />
     ) : null,
   del: ({ children }) => (
     <del className="text-[var(--ink-3)] line-through">{children}</del>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="mt-4 first:mt-0 border-l-2 border-[var(--ink)] pl-4 text-[var(--ink)]">
+    <blockquote className="mt-4 first:mt-0 rounded-r-[10px] border-l-[3px] border-[var(--accent-line)] bg-[var(--accent-wash)] py-2 pl-4 pr-3 text-[var(--ink)]">
       {children}
     </blockquote>
   ),
   code: ({ children }) => (
-    <code className="font-mono text-[0.875em] [overflow-wrap:anywhere] bg-[var(--paper-3)] px-1.5 py-0.5 text-[var(--ink)]">
+    <code className="font-[family-name:var(--font-code)] rounded-[14px] text-[0.8em] [overflow-wrap:anywhere] bg-[var(--paper-3)] px-1.5 py-0.5 text-[var(--ink)]">
       {children}
     </code>
   ),
   pre: ({ children }) => (
-    <pre className="my-4 first:mt-0 overflow-x-auto bg-[var(--paper-3)] p-4 font-mono text-xs sm:text-sm leading-relaxed text-[var(--ink)]">
+    <pre className="my-4 first:mt-0 overflow-x-auto rounded-[12px] bg-[var(--paper-3)] p-4 font-[family-name:var(--font-code)] text-xs sm:text-sm leading-relaxed text-[var(--ink)]">
       {children}
     </pre>
   ),
@@ -155,7 +155,7 @@ const components: Components = {
   // A register or bit-layout table is wider than the column it sits in, so the
   // cells hold their line and the table scrolls sideways inside its own box.
   table: ({ children }) => (
-    <div className="mt-4 first:mt-0 overflow-x-auto border border-[var(--rule)]">
+    <div className="mt-4 first:mt-0 overflow-x-auto rounded-[12px] border border-[var(--rule)]">
       <table className="min-w-full border-collapse text-sm">{children}</table>
     </div>
   ),
@@ -185,7 +185,7 @@ export default function MarkdownView({ children }: { children: string }) {
   return (
     // The marker the outline links search within, so a jump inside the tutor
     // thread cannot land on a heading in the guide behind it.
-    <div data-markdown>
+    <div data-markdown className="read">
       <ReactMarkdown
         components={components}
         remarkPlugins={[remarkGfm, remarkMath]}

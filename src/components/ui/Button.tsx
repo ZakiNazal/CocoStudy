@@ -10,16 +10,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary:
-    'bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-2)] disabled:bg-[var(--ink-3)]',
+  primary: 'bg-[var(--accent-fill)] text-white hover:bg-[var(--accent-fill-hover)]',
   ghost:
-    'border border-[var(--rule)] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--paper-2)]',
+    'border border-[var(--rule)] bg-[var(--paper-2)] text-[var(--ink)] hover:border-[var(--accent-line)] hover:text-[var(--accent)]',
   quiet: 'text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--paper-3)]',
-  danger: 'border border-[var(--red)] text-[var(--red)] hover:bg-[var(--red)] hover:text-[var(--paper)]',
+  danger: 'bg-[var(--pink-ink)] text-white hover:brightness-110',
 };
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
+  sm: 'h-9 px-3.5 text-[0.8125rem] gap-2',
   md: 'h-11 px-5 text-sm gap-2',
 };
 
@@ -34,7 +33,7 @@ export default function Button({
     <button
       {...rest}
       className={[
-        'inline-flex items-center justify-center rounded-[4px] font-mono font-semibold uppercase tracking-[0.1em]',
+        'inline-flex items-center justify-center rounded-[10px] font-mono',
         // Press feedback: scale 0.97, instant. No JS needed.
         'transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)]',
         'active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',

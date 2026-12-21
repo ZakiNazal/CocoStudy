@@ -52,7 +52,7 @@ export default function CardBrowser({ cards, onExit }: CardBrowserProps) {
           <p className="display text-xl">This set has no cards.</p>
           <button
             onClick={onExit}
-            className="mt-6 rounded-[4px] border border-[var(--ink)] px-5 py-2.5 font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            className="mt-6 rounded-[10px] border border-[var(--ink)] px-5 py-2.5 font-mono text-2xs text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
           >
             Back to review
           </button>
@@ -100,7 +100,7 @@ export default function CardBrowser({ cards, onExit }: CardBrowserProps) {
             >
               {/* Front */}
               <div
-                className="absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-[4px] border border-[var(--ink)] bg-[var(--paper-2)] p-8"
+                className="absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-[10px] border border-[var(--ink)] bg-[var(--paper-2)] p-8"
                 style={{ backfaceVisibility: 'hidden' }}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -117,7 +117,7 @@ export default function CardBrowser({ cards, onExit }: CardBrowserProps) {
 
               {/* Back */}
               <div
-                className="absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-[4px] border border-[var(--ink)] bg-[var(--ink)] p-8"
+                className="absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-[10px] border border-[var(--ink)] bg-[var(--ink)] p-8"
                 style={{
                   backfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg)',
@@ -145,7 +145,7 @@ export default function CardBrowser({ cards, onExit }: CardBrowserProps) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:justify-between">
             <button
               onClick={() => step(-1)}
-              className="flex items-center gap-2 rounded-[4px] border border-[var(--rule)] px-4 py-2 font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              className="flex items-center gap-2 rounded-[10px] border border-[var(--rule)] px-4 py-2 font-mono text-2xs text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
             >
               <ArrowLeft size={14} />
               Previous
@@ -153,7 +153,7 @@ export default function CardBrowser({ cards, onExit }: CardBrowserProps) {
 
             <button
               onClick={onExit}
-              className="flex items-center gap-2 font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
+              className="flex items-center gap-2 font-mono text-2xs text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
             >
               <Undo2 size={13} />
               Back to review
@@ -161,7 +161,7 @@ export default function CardBrowser({ cards, onExit }: CardBrowserProps) {
 
             <button
               onClick={() => step(1)}
-              className="flex items-center gap-2 rounded-[4px] border border-[var(--rule)] px-4 py-2 font-mono text-2xs uppercase tracking-[0.1em] text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              className="flex items-center gap-2 rounded-[10px] border border-[var(--rule)] px-4 py-2 font-mono text-2xs text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
             >
               Next
               <ArrowRight size={14} />

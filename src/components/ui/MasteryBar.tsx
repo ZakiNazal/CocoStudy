@@ -35,17 +35,18 @@ export default function MasteryBar({ cards, height = 4, className = '' }: Master
 
   return (
     <div
-      className={`flex w-full overflow-hidden ${className}`}
+      className={`flex w-full gap-[3px] ${className}`}
       style={{ height }}
       role="img"
       aria-label={label}
     >
       {total === 0 ? (
-        <div className="w-full" style={{ background: 'var(--paper-3)' }} />
+        <div className="w-full rounded-full" style={{ background: 'var(--paper-3)' }} />
       ) : (
         INK_ORDER.filter(ink => counts[ink] > 0).map(ink => (
           <div
             key={ink}
+            className="rounded-full"
             style={{
               background: WASH[ink],
               width: `${(counts[ink] / total) * 100}%`,
