@@ -259,7 +259,7 @@ export default function QuizView({
   };
 
   return (
-    <div ref={scroller} className="pb-safe [--pb-base:3rem] h-full overflow-y-auto px-4 pt-1 sm:px-8 md:px-11">
+    <div ref={scroller} className="pb-safe [--pb-base:0px] sm:[--pb-base:3rem] h-full overflow-y-auto px-4 pt-1 sm:px-8 md:px-11">
       <QuizCustomizeModal
         isOpen={isCustomizeOpen}
         onClose={() => setIsCustomizeOpen(false)}
@@ -463,14 +463,14 @@ export default function QuizView({
           {/* Submit when not yet marked. Stacked on a phone: the count reads
               above the button rather than squeezing it to half a thumb. */}
           {!graded && (
-            <div className="flex flex-col gap-3 rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="sticky -bottom-px z-10 -mx-4 flex items-center justify-between gap-3 rounded-t-[16px] border-b-0 sm:mx-0 sm:border-b sm:rounded-[16px] border border-[var(--rule)] bg-[var(--paper-2)] py-2.5 pl-4 pr-2.5 shadow-[0_10px_30px_rgba(13,21,51,0.12)] sm:static sm:rounded-[20px] sm:px-5 sm:py-4 sm:shadow-none">
               <span className="text-[0.8125rem] text-[var(--ink-2)]">
                 {left > 0 ? `${left} unanswered` : 'All questions answered'}
               </span>
               <button
                 onClick={submit}
                 disabled={left === quiz.length}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--accent-fill)] px-5 text-[0.8125rem] text-white transition-colors hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] disabled:opacity-50 sm:h-10 sm:w-auto"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[var(--accent-fill)] px-5 text-[0.8125rem] text-white transition-colors hover:bg-[var(--accent-fill-hover)] active:scale-[0.98] disabled:opacity-50 sm:h-10"
               >
                 Submit quiz
                 <ArrowRight size={15} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, FileText, HelpCircle, Layers, Loader2, MessageCircle, Send, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, HelpCircle, Layers, Loader2, Send, Sparkles } from 'lucide-react';
 import { starterPrompts } from '../../lib/tutor';
 import { chatWithContext } from '../../services/ai';
 import MarkdownView from '../notes/MarkdownView';
@@ -18,15 +18,11 @@ interface TutorViewProps {
   sources?: { sections: number; cards: number; questions: number };
 }
 
-/** Who is answering: Coco's face, or the tutor's tile. */
-function Avatar({ coco, thinking = false }: { coco: boolean; thinking?: boolean }) {
+/** Who is answering: always Coco's face, on a soft tile. */
+function Avatar({ thinking = false }: { coco?: boolean; thinking?: boolean }) {
   return (
-    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[var(--green-wash)] text-[var(--green-ink)]">
-      {coco ? (
-        <CocoSprite mood={thinking ? 'thinking' : 'idle'} size={26} animated={thinking} />
-      ) : (
-        <MessageCircle size={17} />
-      )}
+    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[var(--accent-wash)]">
+      <CocoSprite mood={thinking ? 'thinking' : 'idle'} size={26} animated={thinking} />
     </span>
   );
 }
@@ -130,11 +126,11 @@ export default function TutorView({
   ] as const;
 
   return (
-    <div className="h-full px-4 pt-1 sm:px-8 md:px-11 pb-safe [--pb-base:1.5rem]">
+    <div className="h-full pt-0 sm:px-8 sm:pb-6 sm:pt-1 md:px-11">
       <div className="grid h-full gap-5 xl:grid-cols-[minmax(0,1fr)_23.375rem]">
         {/* The conversation */}
-        <section className="flex min-h-0 flex-col rounded-[20px] border border-[var(--rule)] bg-[var(--paper-2)]">
-          <div ref={log} className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6">
+        <section className="flex h-full min-h-0 flex-col sm:rounded-[20px] sm:border sm:border-[var(--rule)] sm:bg-[var(--paper-2)]">
+          <div ref={log} className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 sm:px-6 sm:pt-6">
             <div className="space-y-5 pb-4">
               <TutorMessage coco={coco}>
                 <p className="read text-[var(--ink-2)]">
@@ -186,7 +182,7 @@ export default function TutorView({
             </div>
           </div>
 
-          <div className="shrink-0 px-5 pb-5 sm:px-6">
+          <div className="shrink-0 px-4 pb-3 sm:px-6 sm:pb-5">
             {error && (
               <div className="mb-3">
                 <Banner tone="error" onDismiss={() => setError(null)}>
@@ -220,7 +216,7 @@ export default function TutorView({
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
               </button>
             </div>
-            <p className="mt-2 text-2xs text-[var(--ink-2)]">
+            <p className="mt-2 hidden text-2xs text-[var(--ink-2)] sm:block">
               Answers come only from this set’s notes. Check anything important against the study guide.
             </p>
           </div>

@@ -66,6 +66,8 @@ export default function Sheet({ open, title, subtitle, onClose, children }: Shee
         aria-label={title}
         className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[20px] border border-[var(--rule)] bg-[var(--paper-2)] shadow-[-24px_0_60px_rgba(13,21,51,0.18)] sm:h-full sm:max-h-none sm:max-w-[35rem] sm:rounded-none sm:rounded-l-[22px] sm:border-y-0 sm:border-r-0"
       >
+        {/* The grab handle a bottom sheet wears on a phone. */}
+        <span aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[var(--rule)] sm:hidden" />
         <header className="flex items-center justify-between gap-4 border-b border-[var(--rule)] px-6 py-5 sm:px-7">
           <div className="min-w-0">
             <h2 ref={heading} tabIndex={-1} className="display text-[1.5625rem] text-[var(--ink)]">

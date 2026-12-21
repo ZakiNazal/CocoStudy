@@ -87,10 +87,15 @@ export default function Intake({ onProcess, onLoadDemo, hasSets, status }: Intak
   return (
     <div ref={root} className="flex h-full flex-col">
       {/* The workspace bar, the same one a study set opens under. */}
-      <header className="flex h-[68px] shrink-0 items-center gap-2.5 border-b border-[var(--rule)] bg-[var(--paper-2)] pl-16 pr-16 text-[0.8125rem] md:px-11">
-        <span className="text-[var(--ink-2)]">Workspace</span>
-        <ChevronRight size={13} className="text-[var(--ink-3)]" />
-        <span className="truncate text-[var(--ink)]">New study set</span>
+      <header className="flex h-[60px] shrink-0 sm:h-[68px] items-center gap-2.5 border-b border-[var(--rule)] bg-[var(--paper-2)] pl-16 pr-4 text-[0.8125rem] sm:pr-16 md:px-11">
+        {/* On a phone the bar is the app's own: its name, where the sidebar would show it. */}
+        <span className="flex items-center gap-2 sm:hidden">
+          <img src="/mark.png" alt="" className="h-8 w-8 shrink-0" />
+          <span className="display text-[1.25rem] leading-none text-[var(--ink)]">CocoStudy</span>
+        </span>
+        <span className="hidden text-[var(--ink-2)] sm:inline">Workspace</span>
+        <ChevronRight size={13} className="hidden text-[var(--ink-3)] sm:block" />
+        <span className="hidden truncate text-[var(--ink)] sm:inline">New study set</span>
       </header>
 
       <div className="pb-safe [--pb-base:3rem] min-h-0 flex-1 overflow-y-auto px-4 pt-6 sm:px-8 md:px-11 md:pt-8">

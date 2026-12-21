@@ -140,7 +140,7 @@ export default function App() {
             onClick={() => setNavOpen(true)}
             aria-label="Open library"
             aria-expanded={false}
-            className="absolute left-3 top-3 z-50 flex h-11 w-11 items-center justify-center rounded-[4px] border border-(--rule) bg-(--paper-2) text-(--ink) md:hidden"
+            className="absolute left-2 top-2 z-50 flex h-11 w-11 items-center justify-center rounded-[12px] text-(--ink) active:bg-(--paper-3) sm:top-3 md:hidden"
           >
             <Menu size={18} />
           </button>
@@ -175,7 +175,9 @@ export default function App() {
           )}
         </div>
 
+        {/* Not on a phone: up in the app bar it sat on top of the page's own controls. */}
         {cocoOn && !activeSet && (
+          <div className="hidden sm:block">
           <CocoHelper
             scene={intakeScene}
             onHide={hideCoco}
@@ -184,6 +186,7 @@ export default function App() {
               if (id === 'library') setNavOpen(true);
             }}
           />
+          </div>
         )}
       </main>
 

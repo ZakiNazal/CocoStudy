@@ -19,3 +19,21 @@ createRoot(container).render(
     <Analytics />
   </React.StrictMode>
 );
+
+// The phone's status bar takes the colour of the app bar, and follows the
+// app's own light/dark choice rather than the system's.
+const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+const syncThemeColor = () => {
+  if (themeMeta) themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue('--paper-2').trim() || '#FFFFFF';
+};
+new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+syncThemeColor();
+
+// Offline shell, in a real build only: in dev it would cache the dev server.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // No offline shell this time; the app works as before.
+    });
+  });
+}

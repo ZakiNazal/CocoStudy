@@ -111,22 +111,28 @@ export default function StudySession({
       {/* The workspace bar: where you are, and how far along the set is. */}
       <header className="shrink-0 border-b border-[var(--rule)] bg-[var(--paper-2)]">
         <div
-          className={`flex h-[68px] items-center gap-3 pl-16 pr-4 sm:pr-6 md:px-11 ${coco ? 'pr-16 sm:pr-6' : ''
+          className={`flex h-[60px] items-center gap-3 pl-16 sm:h-[68px] pr-4 sm:pr-6 md:px-11 ${coco ? 'sm:pr-6' : ''
             }`}
         >
           <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-2.5 text-[0.8125rem]">
             <button
               onClick={onBack}
               aria-label="Back to library"
-              className="shrink-0 text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]"
+              className="hidden shrink-0 text-[var(--ink-2)] transition-colors hover:text-[var(--accent)] sm:inline"
             >
               Workspace
             </button>
-            <ChevronRight size={13} className="shrink-0 text-[var(--ink-3)]" />
-            <span className="truncate text-[var(--ink)]">{set.title}</span>
+            <ChevronRight size={13} className="hidden shrink-0 text-[var(--ink-3)] sm:block" />
+            {/* On a phone this bar is the app bar: the set's name, and the view under it. */}
+            <span className="min-w-0 sm:hidden">
+              <span className="display block truncate text-[1.0625rem] leading-tight text-[var(--ink)]">{set.title}</span>
+              <span className="block text-2xs text-[var(--accent)]">{current.label}</span>
+            </span>
+            <span className="hidden truncate text-[var(--ink)] sm:inline">{set.title}</span>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5" title={`${mastery}% of cards mastered`}>
+          <img src="/mark.png" alt="CocoStudy" className="h-8 w-8 shrink-0 sm:hidden" />
+          <div className="hidden shrink-0 items-center gap-2.5 sm:flex" title={`${mastery}% of cards mastered`}>
             <MasteryBar cards={set.flashcards} height={5} className="hidden w-28 sm:flex" />
             <span className="numeral hidden whitespace-nowrap rounded-full bg-[var(--accent-wash)] px-2.5 py-1 text-xs text-[var(--accent)] min-[420px]:inline">
               {mastery}% mastered
@@ -136,7 +142,7 @@ export default function StudySession({
       </header>
 
       {/* The set's heading and the four ways into it. */}
-      <div className="shrink-0 px-4 pb-4 pt-5 sm:px-8 md:px-11 md:pt-8">
+      <div className="hidden shrink-0 px-4 pb-4 pt-5 sm:block sm:px-8 md:px-11 md:pt-8">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="min-w-0">
             <p className="label text-[var(--accent)]">
@@ -183,7 +189,7 @@ export default function StudySession({
        * what lets the tutor pin its composer and the quiz pin its footer
        * instead of having them pushed off the bottom of a shared scroller.
        */}
-      <div ref={body} className="min-h-0 flex-1 overflow-hidden">
+      <div ref={body} className="min-h-0 flex-1 overflow-hidden pt-3 sm:pt-0">
         {tab === 'notes' && (
           <div data-panel className="h-full">
             <NotesView
@@ -252,6 +258,43 @@ export default function StudySession({
         )}
       </div>
 
+      {/* On a phone the views live where a thumb is: a tab bar along the bottom. */}
+      <nav
+        aria-label="Study views"
+        className="pb-safe [--pb-base:0.375rem] grid shrink-0 grid-cols-4 border-t border-[var(--rule)] bg-[var(--paper-2)] px-1.5 pt-1.5 sm:hidden"
+      >
+        {tabs.map(({ id, label, icon: Icon, badge }) => {
+          const on = tab === id;
+          return (
+            <button
+              key={id}
+              onClick={() => {
+                setTab(id);
+                setBrowsing(false);
+              }}
+              aria-current={on ? 'page' : undefined}
+              className="flex select-none flex-col items-center gap-0.5 py-1 text-[0.6875rem] active:scale-95"
+            >
+              <span
+                className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${
+                  on ? 'bg-[var(--accent-wash)] text-[var(--accent)]' : 'text-[var(--ink-2)]'
+                }`}
+              >
+                <Icon size={19} strokeWidth={on ? 2.25 : 1.75} />
+                {badge ? (
+                  <span className="numeral absolute -top-0.5 right-1.5 min-w-[1.05rem] rounded-full bg-[var(--due-ink)] px-1 text-center text-[0.625rem] leading-[1.05rem] text-white">
+                    {badge}
+                  </span>
+                ) : null}
+              </span>
+              <span className={on ? 'text-[var(--accent)]' : 'text-[var(--ink-2)]'}>
+                {id === 'tutor' ? 'Tutor' : label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
       {/*
        * In the tutor, Coco is the one answering, so from sm up — where the
        * helper would sit on the send button — it steps out of the corner and
@@ -259,7 +302,7 @@ export default function StudySession({
        * and stays put.
        */}
       {coco && (
-        <div className={tab === 'tutor' ? 'sm:hidden' : undefined}>
+        <div className={tab === 'tutor' ? 'hidden' : 'hidden sm:block'}>
           <CocoHelper
             scene={{ kind: 'study', tab, due, mastery, cards: set.flashcards.length }}
             onHide={onHideCoco}

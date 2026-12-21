@@ -365,7 +365,9 @@ export default function ReviewSession({ cards, onGrade, onBrowse, onCustomize }:
 
         <div
           data-card
-          className="mt-5 rounded-[16px] border border-[var(--accent-line)] bg-[color-mix(in_srgb,var(--accent-wash)_45%,var(--paper-2))] px-5 py-6 sm:px-8 sm:py-7"
+          // Anywhere on the card turns it over: the biggest target a thumb has.
+          onClick={() => !revealed && setRevealed(true)}
+          className="mt-5 flex min-h-[17rem] cursor-pointer flex-col rounded-[16px] sm:min-h-0 sm:cursor-auto border border-[var(--accent-line)] bg-[color-mix(in_srgb,var(--accent-wash)_45%,var(--paper-2))] px-5 py-6 sm:px-8 sm:py-7"
         >
           <div className="flex items-center justify-between">
             <span className="text-[0.625rem] uppercase tracking-[0.12em] text-[var(--accent)]">Question</span>
@@ -400,7 +402,7 @@ export default function ReviewSession({ cards, onGrade, onBrowse, onCustomize }:
           ) : (
             <button
               onClick={() => setRevealed(true)}
-              className="mt-7 flex h-12 w-full items-center justify-center gap-3 rounded-[12px] border border-[var(--rule)] bg-[var(--paper-2)] text-sm text-[var(--ink)] transition-colors duration-150 hover:border-[var(--accent-line)] hover:text-[var(--accent)]"
+              className="mt-auto flex h-12 w-full sm:mt-7 items-center justify-center gap-3 rounded-[12px] border border-[var(--rule)] bg-[var(--paper-2)] text-sm text-[var(--ink)] transition-colors duration-150 hover:border-[var(--accent-line)] hover:text-[var(--accent)]"
             >
               Show answer
               <kbd className="rounded-[6px] bg-[var(--paper-3)] px-1.5 py-0.5 text-2xs text-[var(--ink-2)] pointer-coarse:hidden">
@@ -413,12 +415,12 @@ export default function ReviewSession({ cards, onGrade, onBrowse, onCustomize }:
         {revealed && (
           <>
             <p className="mt-5 text-sm text-[var(--ink)]">How well did you remember it?</p>
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-2.5">
               {GRADES.map(({ grade: value, label, key, bg, fg }) => (
                 <button
                   key={value}
                   onClick={() => grade(value)}
-                  className="flex flex-col items-center gap-0.5 rounded-[11px] py-2.5 transition-[transform,filter] duration-150 hover:brightness-[0.97] active:scale-[0.97]"
+                  className="flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 rounded-[11px] py-2.5 transition-[transform,filter] duration-150 hover:brightness-[0.97] active:scale-[0.97]"
                   style={{ background: bg, color: fg }}
                 >
                   <span className="text-[0.9375rem]">{label}</span>

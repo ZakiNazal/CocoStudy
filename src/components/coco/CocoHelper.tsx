@@ -113,7 +113,7 @@ export default function CocoHelper({ scene, onAction, onHide }: CocoHelperProps)
   return (
     <div
       ref={root}
-      className="absolute right-3 top-3 z-20 sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-5 sm:top-auto"
+      className="absolute right-2 top-1.5 z-20 sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-5 sm:top-auto"
     >
       <button
         onClick={toggle}
