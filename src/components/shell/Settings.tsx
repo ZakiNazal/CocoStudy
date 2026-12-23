@@ -233,7 +233,7 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
   };
 
   return (
-    <Sheet open={open} title="Settings" subtitle="Everything stays in this browser." onClose={onClose}>
+    <Sheet open={open} title="Settings" subtitle="Your work is saved in this browser." onClose={onClose}>
       <div className="space-y-5">
         {/* Theme lives on the sidebar footer, next to Settings. */}
         <Section
@@ -397,6 +397,15 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
               }}
             />
           </div>
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noopener"
+            className="mt-3 inline-flex items-center gap-1.5 text-[0.8125rem] text-[var(--accent)] hover:underline"
+          >
+            What is stored and what is sent
+            <ExternalLink size={13} />
+          </a>
 
           {restoreNote && (
             <p

@@ -8,8 +8,9 @@
   <!-- `viewport-fit=cover` is what makes env(safe-area-inset-*) report anything
        other than zero, so the bottom bars can clear the home indicator. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="CocoStudy, your AI-powered study companion. Turn lectures, slides, PDFs and notes into study guides, spaced repetition flashcards, quizzes and an AI tutor." />
+  <meta name="description" content="CocoStudy turns lectures, slides, PDFs and notes into study guides, spaced repetition flashcards, quizzes and an AI tutor. Open source." />
   <meta name="author" content="Zaki Nazzal" />
+  <meta property="article:modified_time" content="2026-12-23" />
   <meta name="keywords" content="AI, study companion, flashcards, quiz, notes, education, learning" />
   <title>CocoStudy: AI Study Companion for Notes, Flashcards and Quizzes</title>
   <link rel="canonical" href="https://cocostudy.space/" />
@@ -73,7 +74,9 @@
         "description": "Turns lectures, slide decks, PDFs, and notes into study guides, SM-2 spaced repetition flashcards, customizable quizzes, and a grounded AI tutor. Data stays in your browser via IndexedDB.",
         "author": { "@id": "https://cocostudy.space/#zaki" },
         "publisher": { "@id": "https://cocostudy.space/#organization" },
-        "license": "https://opensource.org/licenses/MIT"
+        "license": "https://opensource.org/licenses/MIT",
+        "datePublished": "2025-11-30",
+        "dateModified": "2026-12-23"
       }
     ]
   }
@@ -82,6 +85,11 @@
     .cs-static { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem; font-family: system-ui, sans-serif; line-height: 1.6; color: #1d1d1b; }
     .cs-static nav a, .cs-static footer a { margin-right: 1rem; }
     .cs-static footer { margin-top: 2rem; font-size: 0.9rem; }
+    .cs-static .cs-byline { color: #56627b; font-size: 0.9rem; }
+    .cs-static table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    .cs-static th, .cs-static td { border: 1px solid #e0e5f0; padding: 0.4rem 0.6rem; text-align: left; }
+    .cs-skip { position: absolute; left: -9999px; }
+    .cs-skip:focus { position: static; display: inline-block; margin-bottom: 1rem; }
   </style>
 </head>
 
@@ -90,18 +98,27 @@
        and no-JS readers get. -->
   <div id="root">
     <div class="cs-static">
+      <a class="cs-skip" href="#content">Skip to content</a>
       <header>
         <nav aria-label="Site">
           <a href="/">CocoStudy</a>
           <a href="/about.html">About</a>
+          <a href="/privacy.html">Privacy</a>
           <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>
         </nav>
       </header>
-      <main>
+      <main id="content">
         <h1>CocoStudy: Marked up as you learn</h1>
+        <p class="cs-byline">
+          Built by <a rel="author" href="https://zakinazal.github.io">Zaki Nazzal</a> ·
+          Open source under the MIT License ·
+          Last updated <time datetime="2026-12-23">23 December 2026</time>
+        </p>
         <p>An AI-powered, offline-first study companion that turns your lectures, slide decks, PDFs, and notes into interactive study guides, spaced repetition flashcards, customizable quizzes, and a personal AI tutor.</p>
+
         <section>
-          <h2>Highlights</h2>
+          <h2>What does CocoStudy do?</h2>
+          <p>You give CocoStudy your course material once, and it builds four ways to work with it. Everything below comes from that one upload, and all of it can be edited afterwards.</p>
           <ul>
             <li>Multi-format intake: PDFs, Word documents, PowerPoint decks, audio, video, or pasted text.</li>
             <li>Smart study guides with outlines, LaTeX math, and code blocks.</li>
@@ -111,9 +128,53 @@
             <li>Private and offline-first: your data stays in your browser.</li>
           </ul>
         </section>
+
+        <section>
+          <h2>Which files can I turn into a study set?</h2>
+          <p>CocoStudy reads the formats students already have from lectures and courses. Word and PowerPoint files are read on your device; PDFs and recordings are sent to Google's Gemini, which reads and transcribes them.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Material</th><th scope="col">Formats</th><th scope="col">How it is read</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Documents</td><td>DOCX</td><td>Text extracted in the browser</td></tr>
+              <tr><td>Documents</td><td>PDF</td><td>Read by Gemini</td></tr>
+              <tr><td>Slide decks</td><td>PPTX</td><td>Text taken from every slide</td></tr>
+              <tr><td>Recordings</td><td>Audio and video files</td><td>Transcribed by Gemini, then summarised</td></tr>
+              <tr><td>Notes</td><td>Pasted text or Markdown</td><td>Used as written</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>How do the flashcards decide when to review?</h2>
+          <p>Each card is scheduled with SM-2, the spaced repetition algorithm <a href="https://super-memory.org/english/ol/sm2.htm">published by Piotr Woźniak for SuperMemo in 1987</a>. It builds on the forgetting curve: according to <a href="https://psychclassics.yorku.ca/Ebbinghaus/index.htm">Hermann Ebbinghaus's 1885 study of memory</a>, what we learn fades quickly unless it is recalled again.</p>
+          <ul>
+            <li>Every card starts with an ease factor of 2.5, which moves between 1.3 and 2.8 as you grade it Again, Hard, Good or Easy.</li>
+            <li>A missed card comes back after a 10-minute learning step.</li>
+            <li>Intervals grow with each successful review, up to a maximum of 365 days.</li>
+            <li>A card counts as mastered once its interval reaches 21 days.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Where is my data stored?</h2>
+          <p>Study sets, notes, flashcards, and progress are stored in your browser using IndexedDB, not on a CocoStudy server. Your Gemini API key stays on your device and is only sent to Google's API. You can export your whole library as a JSON backup from Settings at any time. The site counts anonymous page views with Vercel Web Analytics. The <a href="/privacy.html">privacy page</a> lists exactly what is stored and what is sent.</p>
+        </section>
+
+        <section>
+          <h2>Do I need an account or an API key?</h2>
+          <p>No account is needed. The demo study set, Spaced Repetition and the Forgetting Curve, opens without a key so you can try every feature first. To build study sets from your own material, add a Google Gemini API key from <a href="https://aistudio.google.com/">Google AI Studio</a> in Settings.</p>
+        </section>
+
+        <section>
+          <h2>Who builds CocoStudy?</h2>
+          <p>CocoStudy is built by Zaki Nazzal and released as open source under the MIT License. The full source code, including the scheduler described above, is on <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>.</p>
+        </section>
       </main>
       <footer>
         <a href="/about.html">About CocoStudy</a>
+        <a href="/privacy.html">Privacy</a>
         <a href="mailto:zakinazal112@gmail.com">Contact</a>
         <a href="https://github.com/ZakiNazal">GitHub</a>
         <a href="https://www.linkedin.com/in/zakinazzal">LinkedIn</a>

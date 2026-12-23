@@ -85,6 +85,13 @@ export default function App() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-(--paper)">
+      {/* First stop for a keyboard: past the library, straight to the page. */}
+      <a
+        href="#main"
+        className="sr-only z-[60] rounded-[10px] bg-(--accent-fill) px-4 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to content
+      </a>
       {/* Mobile scrim */}
       {navOpen && (
         <button
@@ -129,7 +136,7 @@ export default function App() {
         />
       </div>
 
-      <main className="relative flex min-w-0 flex-1 flex-col">
+      <main id="main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col outline-none">
         {/*
          * Only while the library is shut. Open, it sat on top of the drawer's
          * own masthead and covered the mark; the way out belongs inside the

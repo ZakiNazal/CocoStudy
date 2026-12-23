@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy: How CocoStudy Handles Your Data</title>
+  <meta name="description" content="What CocoStudy keeps in your browser, what it sends to Google's Gemini API and Vercel, and how to export or delete everything." />
+  <link rel="canonical" href="https://cocostudy.space/privacy.html" />
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "CocoStudy privacy",
+    "url": "https://cocostudy.space/privacy.html",
+    "isPartOf": { "@id": "https://cocostudy.space/#website" },
+    "about": { "@id": "https://cocostudy.space/#organization" },
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23"
+  }
+  </script>
+  <style>
+    body { margin: 0; background: #faf8f3; color: #1d1d1b; font-family: system-ui, sans-serif; line-height: 1.6; }
+    .wrap { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem; }
+    nav a, footer a { margin-right: 1rem; }
+    footer { margin-top: 2.5rem; font-size: 0.9rem; }
+    .meta { color: #56627b; font-size: 0.9rem; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { border: 1px solid #e0e5f0; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { position: static; display: inline-block; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <nav aria-label="Site">
+        <a href="/">CocoStudy</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html" aria-current="page">Privacy</a>
+        <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article>
+        <h1>Privacy</h1>
+        <p class="meta">Last updated <time datetime="2026-12-23">23 December 2026</time></p>
+
+        <p>CocoStudy has no accounts and no CocoStudy server that stores your study material. This page explains what stays in your browser, what leaves it, and who receives it. The source code is on <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>, so every statement here can be checked against it.</p>
+
+        <section>
+          <h2>What stays in your browser?</h2>
+          <p>Everything you make in CocoStudy is saved on your own device, in this browser's storage:</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Where</th><th scope="col">What</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>IndexedDB</td><td>Your study sets (notes, flashcards, quizzes, quiz attempts and tutor chats), the images made with Visualise, your folders, your settings, your focus-session totals, and your Gemini API key.</td></tr>
+              <tr><td>Local storage</td><td>Small preferences: which learning objectives you ticked, your last quiz options and your preferred deck size.</td></tr>
+              <tr><td>Offline cache</td><td>A copy of the app itself, so it can open without a connection. It holds no study material.</td></tr>
+            </tbody>
+          </table>
+          <p>CocoStudy sets no cookies. Another person using a different browser or device cannot see your data, and neither can CocoStudy.</p>
+        </section>
+
+        <section>
+          <h2>What is sent to Google?</h2>
+          <p>Building study material uses Google's Gemini API, called straight from your browser with the API key you add in Settings. Nothing is sent until you ask for something to be made. When you do, Google receives:</p>
+          <ul>
+            <li><strong>New study sets:</strong> the material you add. PDFs, audio and video files are sent whole. Word and PowerPoint files are read on your device first, and only their text is sent. Pasted text is sent as written.</li>
+            <li><strong>Flashcards and quizzes:</strong> the study guide they are made from.</li>
+            <li><strong>The tutor:</strong> the study guide, the conversation so far and your new question.</li>
+            <li><strong>Visualise:</strong> the topic of the picture you asked for.</li>
+          </ul>
+          <p>What Google does with it is set by Google, not CocoStudy: see the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> and <a href="https://policies.google.com/privacy">Google's privacy policy</a>. Those terms treat free and paid API keys differently, so check which one you use before adding anything sensitive.</p>
+          <p>The demo study set is built in and sends nothing to Google until you use the tutor, generate new questions or make a picture.</p>
+        </section>
+
+        <section>
+          <h2>What does Vercel see?</h2>
+          <p>The site is hosted on Vercel. Like any web host, Vercel receives the ordinary details of each request, such as your IP address and browser, when it serves the page. CocoStudy also uses <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> to count page views. It works without cookies and does not receive your study material. See <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a> for how it handles that data.</p>
+        </section>
+
+        <section>
+          <h2>How do I export or delete my data?</h2>
+          <ul>
+            <li><strong>Export:</strong> Settings → Your data → Export saves your whole library as a JSON file. Your API key is left out of the file.</li>
+            <li><strong>Remove your key:</strong> Settings → Gemini API key → Remove.</li>
+            <li><strong>Delete everything:</strong> Settings → Delete everything removes all sets, cards, progress and your key from this browser. Clearing this site's data in your browser's settings does the same.</li>
+          </ul>
+          <p>Deleting here does not reach anything Google already received; that is covered by Google's terms above.</p>
+        </section>
+
+        <section>
+          <h2>Who can I contact?</h2>
+          <p>CocoStudy is built by Zaki Nazzal. Questions about this page can go to <a href="mailto:zakinazal112@gmail.com">zakinazal112@gmail.com</a>. If CocoStudy changes how it handles data, this page will change with it and the date at the top will move.</p>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <a href="/">Open CocoStudy</a>
+      <a href="/about.html">About</a>
+      <a href="mailto:zakinazal112@gmail.com">Contact</a>
+      <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>
