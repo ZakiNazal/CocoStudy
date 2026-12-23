@@ -64,6 +64,14 @@ export async function callPublik(
     };
   }
   if (response.status === 401) return { reply: fail(401, { kind: 'sign_in', message: 'Sign in with publik again to use the AI.' }) };
+  if (error.type === 'upload_incomplete') {
+    return {
+      reply: fail(409, {
+        kind: 'unavailable',
+        message: 'The recording did not finish sending. Check your connection and try again.',
+      }),
+    };
+  }
   if (response.status === 413) return { reply: fail(413, { kind: 'too_big', message: 'That is too much for one go. Try a shorter part of it.' }) };
   if (response.status === 429) return { reply: fail(429, { kind: 'busy', message }) };
   if (response.status >= 500) return { reply: fail(502, { kind: 'unavailable', message: RETRY }) };

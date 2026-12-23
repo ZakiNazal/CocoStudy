@@ -173,14 +173,13 @@ export async function transcribe(file: Blob, pollMs = POLL_MS): Promise<string> 
     await call('/api/ai/transcribe', post({ step: 'upload', bytes: file.size, contentType }))
   ).json()) as { uploadId: string; uploadUrl: string };
 
-  const sent = await fetch(uploadUrl, {
+  // publik's storage takes the file but does not let this page read its reply, so a finished upload
+  // looks the same here as a broken one. Starting the job settles it: publik refuses half a file.
+  await fetch(uploadUrl, {
     method: 'PUT',
     headers: { 'content-type': contentType },
     body: file,
   }).catch(() => null);
-  if (!sent?.ok) {
-    throw new PublikError('network', 'The recording did not finish sending. Check your connection and try again.');
-  }
 
   const { jobId } = (await (
     await call('/api/ai/transcribe', post({ step: 'start', uploadId }))

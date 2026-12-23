@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const result = await callPublik(who.key, '/images/generations', {
-    body: { model: 'gpt-image-1', prompt, size: '1536x1024', n: 1 },
+    body: { model: 'gpt-image-1', prompt, size: '1024x1024', n: 1 },
     timeoutMs: 170_000,
   });
   if ('reply' in result) return result.reply;

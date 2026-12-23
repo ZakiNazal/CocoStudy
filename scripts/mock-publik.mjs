@@ -49,7 +49,7 @@ createServer(async (req, res) => {
       yes.onclick = async () => { await fetch(location.href, { method: 'POST' }); parent.postMessage({ source: 'publik', type: 'done' }, '*'); };
       no.onclick = () => parent.postMessage({ source: 'publik', type: 'close' }, '*');</script>${req.method === 'POST' ? (() => { const i = [...installs.values()].find(x => x.code === url.pathname.split('/').pop()); if (i) i.claimed = true; if (url.pathname.includes('/plan/')) state.credit = true; return ''; })() : ''}`);
   }
-  if (url.pathname.startsWith('/upload/')) { uploads.set(url.pathname.slice(8), body.length); res.writeHead(200, cors); return res.end(); }
+  if (url.pathname.startsWith('/upload/')) { uploads.set(url.pathname.slice(8), body.length); res.writeHead(200); return res.end(); } // no CORS header on the reply, like the real one
 
   const path = url.pathname.replace('/api/v1', '');
   if (path === '/installs') {
@@ -73,6 +73,7 @@ createServer(async (req, res) => {
       : `${GUIDE}\n\n## Glossary\n\nRead: ${asked.slice(-300).replace(/\s+/g, ' ')}`;
     return json(200, { choices: [{ message: { content }, finish_reason: 'stop' }] });
   }
+  if (path === '/images/generations' && data.size !== '1024x1024') return error(400, 'invalid_request', 'publik API generates images at 1024x1024.');
   if (path === '/images/generations') return json(200, { data: [{ b64_json: PNG }] });
   if (path === '/audio/uploads') { const id = `upl_${randomUUID()}`; return json(201, { id, upload_url: `${origin}/upload/${id}` }); }
   if (path === '/audio/transcriptions') {

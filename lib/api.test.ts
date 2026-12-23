@@ -166,6 +166,24 @@ describe('the AI routes', () => {
     expect((await POST(request('POST', '/api/ai/transcribe', { cookie, body: { ...body, contentType: 'video/mp4' } }))).status).toBe(400);
   });
 
+  it('say so when a recording only half arrived', async () => {
+    const cookie = await signIn();
+    replies['/audio/transcriptions'] = { status: 409, body: { error: { type: 'upload_incomplete', message: 'x' } } };
+    const { POST } = await import('../api/ai/transcribe');
+    const response = await POST(request('POST', '/api/ai/transcribe', { cookie, body: { step: 'start', uploadId: 'upl_1' } }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error.message).toMatch(/did not finish sending/);
+  });
+
+  it('ask for the one picture size publik makes', async () => {
+    const cookie = await signIn();
+    replies['/images/generations'] = { body: { data: [{ b64_json: 'iVBORw0KGgo=' }] } };
+    const { POST } = await import('../api/ai/image');
+    const response = await POST(request('POST', '/api/ai/image', { cookie, body: { prompt: 'cells' } }));
+    expect(response.headers.get('content-type')).toBe('image/png');
+    expect(sent.at(-1)!.body.size).toBe('1024x1024');
+  });
+
   it('only look up jobs that look like jobs', async () => {
     const cookie = await signIn();
     const { GET } = await import('../api/ai/transcribe');
