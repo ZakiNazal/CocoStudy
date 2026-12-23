@@ -92,6 +92,9 @@ For generating new study sets from your own files and lectures, add a Google Gem
 2. Open **Settings** (bottom-left gear icon) in CocoStudy and paste your key.
 3. Your key is stored in your browser's IndexedDB alongside your notes, and is only ever sent to Google's API.
 
+### No Key: the publik Version
+[app.cocostudy.space](https://app.cocostudy.space) is the same app with [publik](https://publikhq.com) built in. You sign in with publik and the AI runs on your publik plan, with no Gemini key. Your own key still works there: **Settings → AI → My own key**. Video files and scanned PDFs need your own key.
+
 ## Local Development
 
 ### Prerequisites
@@ -119,6 +122,7 @@ Visit `http://localhost:5173` in your browser.
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Starts Vite local development server |
+| `npm run dev:publik` | Starts the publik version on port 5174, with a stand-in for publik |
 | `npm test` | Runs Vitest unit test suite |
 | `npm run build` | Type-checks with `tsc` and creates production bundle |
 | `npm run preview` | Previews the production build locally |
@@ -155,7 +159,7 @@ CocoStudy implements an adaptive SM-2 spaced repetition algorithm:
 
 - **Zero Cloud Tracking**: All study sets, notes, flashcards, folders, and statistics reside in your browser's IndexedDB.
 - **Full Data Portability**: Export your complete library as a JSON backup at any time from Settings, or import previously saved backups.
-- **Direct API Communication**: AI calls communicate directly with Google's API endpoints using your personal key—no intermediate proxy servers.
+- **Direct API Communication**: On cocostudy.space, AI calls go directly to Google's API with your personal key, with no server in between. On app.cocostudy.space they go through publik instead; the [privacy page](https://cocostudy.space/privacy.html#publik) lists what is sent.
 
 ---
 

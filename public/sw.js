@@ -22,6 +22,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   // Only this site's own GETs: the AI calls and anything cross-origin go straight out.
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // The server's own answers (who is signed in, is the transcript ready) must never come from a cache.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Pages: the network first, so a new version shows up; the cached shell offline.
   if (request.mode === 'navigate') {

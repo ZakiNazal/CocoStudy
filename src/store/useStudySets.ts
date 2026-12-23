@@ -6,7 +6,7 @@ import { bumpStreak } from '../lib/streak';
 import { extractFromFile, extractFromText, type ExtractResult } from '../lib/extract';
 import { buildDemoSet } from '../lib/demo';
 import { titleFrom } from '../lib/title';
-import { generateFlashcards, generateQuiz, generateSummary } from '../services/ai';
+import { generateFlashcards, generateQuiz, generateSummary, usesPublik } from '../services/ai';
 import type { Grade, ProcessingStatus, StudySet } from '../types';
 
 export function useStudySets() {
@@ -69,7 +69,7 @@ export function useStudySets() {
   const createFromFile = useCallback(
     async (file: File) => {
       try {
-        return await create(await extractFromFile(file));
+        return await create(await extractFromFile(file, { textOnly: await usesPublik() }));
       } catch (e) {
         setStatus('error');
         setError(e instanceof Error ? e.message : 'Could not read that file.');

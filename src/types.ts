@@ -92,6 +92,8 @@ export interface AppMeta {
   schemaVersion: number;
   theme: 'light' | 'dark';
   apiKey: string | null;
+  /** On the publik version only: whose AI is used. Missing means publik's. */
+  aiProvider?: 'publik' | 'own';
   streak: { current: number; longest: number; lastStudiedDay: string | null };
   focus: { totalMs: number; sessions: number; durationMin: number };
   /** Library shelves, in the order they were made. */

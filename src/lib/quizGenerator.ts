@@ -1,4 +1,5 @@
 import { generateCustomQuiz, MissingApiKeyError } from '../services/ai';
+import { PublikError } from '../services/publik';
 import type { QuestionType, QuizOptions, QuizQuestion } from '../types';
 
 /**
@@ -165,6 +166,8 @@ export async function createQuiz(
   try {
     return await generateCustomQuiz(summary, options);
   } catch (err) {
+    // publik said why (no credit, signed out, busy): sample questions would hide that.
+    if (err instanceof PublikError) throw err;
     if (err instanceof MissingApiKeyError || (err instanceof Error && err.name === 'MissingApiKeyError')) {
       return generateFallbackQuiz(options);
     }

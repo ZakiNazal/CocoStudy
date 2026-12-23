@@ -5,6 +5,8 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/martian-mono';
 import { Analytics } from '@vercel/analytics/react';
 import App from './App';
+import PublikGate from './components/publik/PublikGate';
+import { PUBLIK } from './services/publik';
 import './index.css';
 import { registerMotion } from './lib/motion';
 
@@ -15,7 +17,13 @@ if (!container) throw new Error('Root element #root not found');
 
 createRoot(container).render(
   <React.StrictMode>
-    <App />
+    {PUBLIK ? (
+      <PublikGate>
+        <App />
+      </PublikGate>
+    ) : (
+      <App />
+    )}
     <Analytics />
   </React.StrictMode>
 );

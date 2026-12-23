@@ -3,6 +3,8 @@ import { newCardState } from '../lib/srs';
 import { getMeta } from '../lib/db';
 import { describeAiError, type AiErrorKind } from '../lib/apierror';
 import type { ExtractedInput } from '../lib/extract';
+import { parseJsonList } from '../lib/jsonList';
+import { PUBLIK, PublikError, chat, drawImage, transcribe } from './publik';
 import type { ChatMessage, Flashcard, QuizQuestion, QuizOptions } from '../types';
 import {
   SUMMARY_PROMPT,
@@ -49,6 +51,21 @@ export function setApiKey(key: string | null): void {
   client = null;
 }
 
+type Provider = 'publik' | 'own';
+let cachedProvider: Provider | null = null;
+
+/** Called by useSettings, like `setApiKey`. */
+export function setProvider(provider: Provider | undefined): void {
+  cachedProvider = provider ?? 'publik';
+}
+
+/** True on the publik version, unless the person chose their own key. */
+export async function usesPublik(): Promise<boolean> {
+  if (!PUBLIK) return false;
+  cachedProvider ??= (await getMeta()).aiProvider ?? 'publik';
+  return cachedProvider === 'publik';
+}
+
 async function resolveKey(): Promise<string> {
   if (cachedKey) return cachedKey;
   const meta = await getMeta();
@@ -79,11 +96,61 @@ function toAiError(e: unknown): AiError {
 
 /** Rethrows our own error types untouched, wraps anything else. */
 function rethrow(e: unknown): never {
-  throw e instanceof AiError || e instanceof MissingApiKeyError ? e : toAiError(e);
+  throw e instanceof AiError || e instanceof MissingApiKeyError || e instanceof PublikError
+    ? e
+    : toAiError(e);
+}
+
+/** A list asked of publik's chat, which answers in text rather than to a schema. */
+async function listFromPublik(prompt: string): Promise<Record<string, unknown>[]> {
+  const list = parseJsonList(await chat([{ role: 'user', content: prompt }]));
+  if (!list || list.length === 0) {
+    throw new AiError('unknown', 'The AI’s answer could not be read. Try again.');
+  }
+  return list;
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
+
+/** A question the quiz can show and mark. A chat model sometimes leaves a part out. */
+function isUsableQuestion(q: Record<string, unknown>): boolean {
+  if (!isText(q.question)) return false;
+  if (q.type === 'essay') return true;
+  return (
+    Array.isArray(q.options) &&
+    q.options.length >= 2 &&
+    q.options.every(o => typeof o === 'string') &&
+    Number.isInteger(q.correctAnswerIndex) &&
+    (q.correctAnswerIndex as number) >= 0 &&
+    (q.correctAnswerIndex as number) < q.options.length
+  );
+}
+
+function toFlashcards(items: { front: string; back: string; term?: string }[]): Flashcard[] {
+  const now = new Date();
+  return items.map((card, i) => ({
+    id: `card-${i}-${now.getTime()}`,
+    front: card.front,
+    back: card.back,
+    term: card.term?.trim() || undefined,
+    srs: newCardState(now),
+  }));
 }
 
 export async function generateSummary(input: ExtractedInput): Promise<string> {
   try {
+    if (await usesPublik()) {
+      if (input.kind === 'inline') throw new AiError('unknown', 'Add that file again.');
+      const material = input.kind === 'recording' ? await transcribe(input.file) : input.text;
+      const guide = await chat([
+        { role: 'system', content: SUMMARY_PROMPT },
+        { role: 'user', content: material },
+      ]);
+      // Some models hand Markdown over inside a code fence, which would show as code.
+      return guide.replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```$/i, '$1').trim();
+    }
+    if (input.kind === 'recording') throw new AiError('unknown', 'Add that recording again.');
+
     const parts =
       input.kind === 'text'
         ? [{ text: input.text }, { text: SUMMARY_PROMPT }]
@@ -107,6 +174,17 @@ export async function generateSummary(input: ExtractedInput): Promise<string> {
 
 export async function generateFlashcards(summary: string, count = 10): Promise<Flashcard[]> {
   try {
+    if (await usesPublik()) {
+      const cards = (await listFromPublik(flashcardPrompt(summary, count)))
+        .filter(card => isText(card.front) && isText(card.back))
+        .map(card => ({
+          front: card.front as string,
+          back: card.back as string,
+          term: typeof card.term === 'string' ? card.term : undefined,
+        }));
+      return toFlashcards(cards);
+    }
+
     const response = await (await ai()).models.generateContent({
       model: MODEL,
       contents: flashcardPrompt(summary, count),
@@ -128,20 +206,7 @@ export async function generateFlashcards(summary: string, count = 10): Promise<F
     });
 
     if (!response.text) return [];
-    const now = new Date();
-    const parsed = JSON.parse(response.text) as {
-      front: string;
-      back: string;
-      term?: string;
-    }[];
-
-    return parsed.map((card, i) => ({
-      id: `card-${i}-${now.getTime()}`,
-      front: card.front,
-      back: card.back,
-      term: card.term?.trim() || undefined,
-      srs: newCardState(now),
-    }));
+    return toFlashcards(JSON.parse(response.text));
   } catch (e) {
     rethrow(e);
   }
@@ -156,6 +221,19 @@ export async function generateCustomQuiz(
   options: QuizOptions,
 ): Promise<QuizQuestion[]> {
   try {
+    if (await usesPublik()) {
+      const questions = (await listFromPublik(customQuizPrompt(summary, options))).filter(isUsableQuestion);
+      if (questions.length === 0) throw new AiError('unknown', 'The AI’s quiz could not be read. Try again.');
+      const madeAt = Date.now();
+      return questions.map((q, i) => ({
+        ...(q as unknown as Omit<QuizQuestion, 'id'>),
+        explanation: isText(q.explanation) ? q.explanation : '',
+        correctAnswerIndex: Number.isInteger(q.correctAnswerIndex) ? (q.correctAnswerIndex as number) : 0,
+        options: Array.isArray(q.options) ? (q.options as string[]) : [],
+        id: `quiz-${i}-${madeAt}`,
+      }));
+    }
+
     const response = await (await ai()).models.generateContent({
       model: MODEL,
       contents: customQuizPrompt(summary, options),
@@ -195,12 +273,20 @@ export async function chatWithContext(
   history: ChatMessage[],
 ): Promise<string> {
   try {
-    const chat = (await ai()).chats.create({
+    if (await usesPublik()) {
+      return await chat([
+        { role: 'system', content: tutorSystemInstruction(context) },
+        ...history.map(h => ({ role: h.role === 'model' ? ('assistant' as const) : ('user' as const), content: h.text })),
+        { role: 'user', content: message },
+      ]);
+    }
+
+    const session = (await ai()).chats.create({
       model: MODEL,
       config: { systemInstruction: tutorSystemInstruction(context) },
       history: history.map(h => ({ role: h.role, parts: [{ text: h.text }] })),
     });
-    const result = await chat.sendMessage({ message });
+    const result = await session.sendMessage({ message });
     return result.text ?? "I couldn't generate a response.";
   } catch (e) {
     rethrow(e);
@@ -209,6 +295,8 @@ export async function chatWithContext(
 
 export async function generateStudyImage(topic: string): Promise<Blob | null> {
   try {
+    if (await usesPublik()) return await drawImage(imagePrompt(topic));
+
     const response = await (await ai()).models.generateContent({
       model: IMAGE_MODEL,
       contents: { parts: [{ text: imagePrompt(topic) }] },

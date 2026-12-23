@@ -4,7 +4,9 @@ import { ContentType } from '../types';
 
 export type ExtractedInput =
   | { kind: 'text'; text: string }
-  | { kind: 'inline'; data: string; mimeType: string };
+  | { kind: 'inline'; data: string; mimeType: string }
+  /** Audio still to be transcribed, kept as a file because it can be very large. */
+  | { kind: 'recording'; file: File };
 
 export interface ExtractResult {
   input: ExtractedInput;
@@ -74,9 +76,31 @@ async function extractPptx(file: File): Promise<string> {
   return out.trim() || 'No text found in slides.';
 }
 
-export async function extractFromFile(file: File): Promise<ExtractResult> {
+/**
+ * `textOnly` is for an AI that takes words and not files, which is publik's:
+ * PDFs are read here and recordings are passed on to be transcribed.
+ */
+export async function extractFromFile(
+  file: File,
+  { textOnly = false }: { textOnly?: boolean } = {},
+): Promise<ExtractResult> {
   const name = file.name.toLowerCase();
   const type = file.type;
+
+  if (textOnly && type.startsWith('video/')) {
+    throw new Error(
+      'Video needs your own Gemini key, which you can add in Settings. An audio recording of the lecture works without one.',
+    );
+  }
+
+  if (textOnly && type.startsWith('audio/')) {
+    return { input: { kind: 'recording', file }, contentType: ContentType.AUDIO, originalText: null };
+  }
+
+  if (textOnly && (type === 'application/pdf' || name.endsWith('.pdf'))) {
+    const text = await (await import('./pdfText')).pdfText(file);
+    return { input: { kind: 'text', text }, contentType: ContentType.DOCUMENT, originalText: text };
+  }
 
   if (type.startsWith('audio/') || type.startsWith('video/')) {
     return {

@@ -1,5 +1,6 @@
 import type { CocoMood } from '../components/coco/sprite';
 import type { ProcessingStatus } from '../types';
+import { PUBLIK } from '../services/publik';
 
 /**
  * What Coco says, as a pure function of where you are.
@@ -70,9 +71,13 @@ export function cocoSays(scene: CocoScene): CocoLine {
             mood: 'happy',
             say: 'Hi, I am Coco! Give me a lecture, slides or notes and I will make you a study set.',
             tips: [
-              'Not ready to upload? The demo set shows everything without an API key.',
+              PUBLIK
+                ? 'Not ready to upload? The demo set shows everything first.'
+                : 'Not ready to upload? The demo set shows everything without an API key.',
               'PDFs, Word files, slide decks and lecture recordings all work.',
-              'Everything you make stays in this browser. Nothing is uploaded to us.',
+              PUBLIK
+                ? 'Your study sets stay in this browser. Only what the AI needs to read is sent to publik.'
+                : 'Everything you make stays in this browser. Nothing is uploaded to us.',
             ],
             actions: [{ id: 'demo', label: 'Show me the demo' }],
           };
@@ -90,7 +95,9 @@ export function cocoSays(scene: CocoScene): CocoLine {
         mood: 'worried',
         say: 'That did not work. The note at the top says why.',
         tips: [
-          'A missing or mistyped Gemini key is the usual cause. It lives in Settings.',
+          PUBLIK
+            ? 'The message above says what went wrong. Your file is still where it was, so you can try again.'
+            : 'A missing or mistyped Gemini key is the usual cause. It lives in Settings.',
           'Very large files can time out. Try a shorter section.',
         ],
         actions: [],

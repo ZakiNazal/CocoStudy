@@ -8,8 +8,10 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  ChartNoAxesColumn,
   KeyRound,
   ShieldAlert,
+  Sparkles,
   Timer,
   Trash2,
   Upload,
@@ -20,6 +22,7 @@ import Button from '../ui/Button';
 import { getAllSets, getBlobsByKey, putBlobAt, putMeta, putSet, resetDb } from '../../lib/db';
 import { blobToBase64, buildExport, downloadJson, exportFilename, imageKeys } from '../../lib/export';
 import { base64ToBlob, mergeFolders, parseBackup, planMerge } from '../../lib/backup';
+import { PUBLIK, forgetSignIn, readStatus, setUsageCounting } from '../../services/publik';
 import type { AppMeta, StudySet } from '../../types';
 
 const FOCUS_OPTIONS = [15, 25, 45, 60] as const;
@@ -148,6 +151,8 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
   const [saved, setSaved] = useState(false);
   const [wipeDraft, setWipeDraft] = useState('');
   const [restoreNote, setRestoreNote] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null);
+  const [counted, setCounted] = useState<boolean | null>(null);
+  const [wipeError, setWipeError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const hasEnvKey = Boolean(import.meta.env.VITE_GEMINI_API_KEY);
@@ -161,11 +166,22 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
     setSaved(false);
     setWipeDraft('');
     setRestoreNote(null);
+    setWipeError(null);
+    if (!PUBLIK) return;
+    readStatus()
+      .then(s => setCounted(s.state === 'claimed' ? s.usage : null))
+      .catch(() => setCounted(null));
   }, [open]);
 
   if (!meta) return null;
 
   const storedKey = meta.apiKey;
+  const ownKey = !PUBLIK || meta.aiProvider === 'own';
+
+  const changeCounting = async (on: boolean) => {
+    setCounted(on);
+    await setUsageCounting(on).catch(() => setCounted(!on));
+  };
 
   const saveKey = async () => {
     const trimmed = keyDraft.trim();
@@ -228,6 +244,14 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
   };
 
   const wipe = async () => {
+    setWipeError(null);
+    try {
+      // The server's half first: once this browser's data is gone, so is the way to ask again.
+      if (PUBLIK) await forgetSignIn();
+    } catch (e) {
+      setWipeError(e instanceof Error ? e.message : 'Nothing was deleted. Try again.');
+      return;
+    }
     await resetDb();
     window.location.reload();
   };
@@ -236,7 +260,28 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
     <Sheet open={open} title="Settings" subtitle="Your work is saved in this browser." onClose={onClose}>
       <div className="space-y-5">
         {/* Theme lives on the sidebar footer, next to Settings. */}
-        <Section
+        {PUBLIK && (
+          <Section
+            icon={Sparkles}
+            tone="blue"
+            title="AI"
+            description={
+              ownKey
+                ? 'Your own Gemini key is used, and requests go straight from this browser to Google.'
+                : 'Your publik account is used, with no key to add. Requests go through publik.'
+            }
+          >
+            <Segmented
+              label="Which AI to use"
+              options={['publik', 'own'] as const}
+              value={ownKey ? 'own' : 'publik'}
+              onChange={aiProvider => void onUpdate({ aiProvider })}
+              format={o => (o === 'publik' ? 'publik' : 'My own key')}
+            />
+          </Section>
+        )}
+
+        {ownKey && <Section
           icon={KeyRound}
           tone="blue"
           title="Gemini API key"
@@ -322,7 +367,7 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
               <span className="text-xs text-[var(--green-ink)]">Saved</span>
             )}
           </div>
-        </Section>
+        </Section>}
 
         <Section
           icon={Timer}
@@ -360,6 +405,16 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
             />
           }
         />
+
+        {PUBLIK && counted !== null && (
+          <Section
+            icon={ChartNoAxesColumn}
+            tone="grey"
+            title="Count my visits"
+            description="Tells publik that you opened CocoStudy and are still using it. Never what you study."
+            aside={<Toggle label="Count my visits" on={counted} onChange={on => void changeCounting(on)} />}
+          />
+        )}
 
         <Section
           icon={Database}
@@ -429,7 +484,9 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
             <div>
               <h3 className="text-[0.9375rem] text-[var(--pink-ink)]">Delete everything</h3>
               <p className="text-xs leading-snug text-[var(--ink-2)]">
-                Removes all sets, cards, progress and your key. This can’t be undone.
+                {PUBLIK
+                  ? 'Removes all sets, cards, progress and your key, and signs this browser out of publik. This can’t be undone.'
+                  : 'Removes all sets, cards, progress and your key. This can’t be undone.'}
               </p>
             </div>
           </div>
@@ -453,6 +510,11 @@ export default function Settings({ open, onClose, meta, onUpdate, sets, onRestor
               Delete all
             </Button>
           </div>
+          {wipeError && (
+            <p role="alert" className="mt-2.5 text-xs text-[var(--pink-ink)]">
+              {wipeError}
+            </p>
+          )}
         </section>
       </div>
     </Sheet>

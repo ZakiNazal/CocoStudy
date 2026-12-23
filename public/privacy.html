@@ -47,7 +47,9 @@
         <h1>Privacy</h1>
         <p class="meta">Last updated <time datetime="2026-12-23">23 December 2026</time></p>
 
-        <p>CocoStudy has no accounts and no CocoStudy server that stores your study material. This page explains what stays in your browser, what leaves it, and who receives it. The source code is on <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>, so every statement here can be checked against it.</p>
+        <p>There are two versions of CocoStudy. This page describes <strong>cocostudy.space</strong> first. If you use <strong>app.cocostudy.space</strong>, the version on publik, read <a href="#publik">what is different there</a> too.</p>
+
+        <p>CocoStudy has no accounts of its own and no CocoStudy server that stores your study material. This page explains what stays in your browser, what leaves it, and who receives it. The source code is on <a href="https://github.com/ZakiNazal/CocoStudy">GitHub</a>, so every statement here can be checked against it.</p>
 
         <section>
           <h2>What stays in your browser?</h2>
@@ -62,7 +64,7 @@
               <tr><td>Offline cache</td><td>A copy of the app itself, so it can open without a connection. It holds no study material.</td></tr>
             </tbody>
           </table>
-          <p>CocoStudy sets no cookies. Another person using a different browser or device cannot see your data, and neither can CocoStudy.</p>
+          <p>cocostudy.space sets no cookies. Another person using a different browser or device cannot see your data, and neither can CocoStudy.</p>
         </section>
 
         <section>
@@ -76,6 +78,21 @@
           </ul>
           <p>What Google does with it is set by Google, not CocoStudy: see the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> and <a href="https://policies.google.com/privacy">Google's privacy policy</a>. Those terms treat free and paid API keys differently, so check which one you use before adding anything sensitive.</p>
           <p>The demo study set is built in and sends nothing to Google until you use the tutor, generate new questions or make a picture.</p>
+        </section>
+
+        <section id="publik">
+          <h2>What is different on app.cocostudy.space?</h2>
+          <p>That version asks you to sign in with <a href="https://publikhq.com">publik</a>, and its AI runs on your publik account, so you need no Gemini key. Your study sets are still saved only in your browser. These things change:</p>
+          <ul>
+            <li><strong>What you send to the AI goes through publik.</strong> The text of your files, your study guide, your tutor questions and your picture topics pass through CocoStudy's server on Vercel to publik, which sends them to an AI company such as OpenAI, Google, or one reached through OpenRouter. CocoStudy's server passes them on and does not save them.</li>
+            <li><strong>PDFs</strong> are read on your device, and only their text is sent.</li>
+            <li><strong>Recordings</strong> go from your browser straight to publik's storage to be transcribed by Google. The file's name is not sent. publik says it deletes the audio when the transcript is done, and the transcript after 7 days.</li>
+            <li><strong>One cookie.</strong> It holds a random ID so the server knows your browser is signed in. It lasts up to 400 days.</li>
+            <li><strong>One record on our server.</strong> Next to that random ID, a database run by Upstash keeps the publik key made for your browser, whether you are signed in, and when you last used the app. It holds no name, no email address and no study material.</li>
+            <li><strong>Visit counts.</strong> publik is told when you open the app, and every 30 minutes while you use it. You can turn this off in Settings → Count my visits.</li>
+          </ul>
+          <p>If you choose "My own key" in Settings, AI requests go straight from your browser to Google, as described above, and not through publik.</p>
+          <p>Settings → Delete everything also deletes that record and the cookie. Your publik account is separate: see <a href="https://publikhq.com/privacy">publik's privacy policy</a> for what publik keeps and how to delete it.</p>
         </section>
 
         <section>

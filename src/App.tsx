@@ -6,6 +6,8 @@ import StudySession from './components/StudySession';
 import Banner from './components/ui/Banner';
 import Settings from './components/shell/Settings';
 import CocoHelper from './components/coco/CocoHelper';
+import CreditSheet from './components/publik/CreditSheet';
+import { PUBLIK } from './services/publik';
 import type { CocoScene } from './lib/coco';
 import { useStudySets } from './store/useStudySets';
 import { useSettings } from './store/useSettings';
@@ -205,6 +207,15 @@ export default function App() {
         sets={sets}
         onRestored={refresh}
       />
+
+      {PUBLIK && (
+        <CreditSheet
+          onUseOwnKey={() => {
+            void updateSettings({ aiProvider: 'own' });
+            setSettingsOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }

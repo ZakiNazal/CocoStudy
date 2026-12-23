@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getMeta, putMeta } from '../lib/db';
-import { setApiKey } from '../services/ai';
+import { setApiKey, setProvider } from '../services/ai';
 import { applyTheme } from '../lib/theme';
 import type { AppMeta } from '../types';
 
@@ -13,6 +13,7 @@ export function useSettings() {
       if (cancelled) return;
       setMeta(m);
       setApiKey(m.apiKey);
+      setProvider(m.aiProvider);
       applyTheme(m.theme, document.documentElement);
     });
     return () => {
@@ -24,6 +25,7 @@ export function useSettings() {
     const next = await putMeta(patch);
     setMeta(next);
     if ('apiKey' in patch) setApiKey(next.apiKey);
+    if ('aiProvider' in patch) setProvider(next.aiProvider);
     if ('theme' in patch) applyTheme(next.theme, document.documentElement);
   }, []);
 

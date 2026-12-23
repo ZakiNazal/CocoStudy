@@ -2,6 +2,10 @@
 
 interface ImportMetaEnv {
   readonly VITE_GEMINI_API_KEY?: string;
+  /** '1' builds the version listed on publik: its sign-in, and its AI. */
+  readonly VITE_PUBLIK?: string;
+  /** Tests only: a stand-in for https://publikhq.com. */
+  readonly VITE_PUBLIK_ORIGIN?: string;
 }
 
 interface ImportMeta {
