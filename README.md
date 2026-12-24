@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/mark.png" alt="CocoStudy Mark" width="150" />
+<img src="docs/logo.png" alt="CocoStudy Mark" width="150" />
 
 # CocoStudy
 
