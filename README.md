@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="CocoStudy Mark" width="150" />
+<img src="docs/mark.png" alt="CocoStudy: turn lectures, PDFs and notes into study guides, flashcards and quizzes" width="720" />
 
 # CocoStudy
 

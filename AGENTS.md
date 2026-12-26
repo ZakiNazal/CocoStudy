@@ -9,7 +9,7 @@ One codebase, two sites:
 
 - `npm run dev:publik` runs the publik version on http://localhost:5174 against a stand-in for publik (`scripts/mock-publik.mjs`). No account or credit is needed.
 - Tests: `npm test`. Types and build: `npm run build`.
-- `docs/mark.png` is the picture on the publik listing, which loads it straight from `main`. Keep the file name, and keep it 16:9. The logo is `docs/logo.png`.
+- `docs/mark.png` is the picture on the publik listing. publik takes the first picture in `README.md`, so keep it first there, keep the file name, and keep it 16:9. The logo is `docs/logo.png`.
 - `vercel.json` gives the publik version its own Content-Security-Policy, chosen by host name.
 
 ## publik API
