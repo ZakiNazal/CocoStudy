@@ -8,7 +8,7 @@
 
 export const PUBLIK = import.meta.env.VITE_PUBLIK === '1';
 
-const ORIGIN = import.meta.env.VITE_PUBLIK_ORIGIN || 'https://publikhq.com';
+export const ORIGIN = import.meta.env.VITE_PUBLIK_ORIGIN || 'https://publikhq.com';
 
 export type GateState =
   | { state: 'claimed'; usage: boolean }

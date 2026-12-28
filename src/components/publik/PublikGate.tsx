@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Button from '../ui/Button';
+import BugButton from './BugButton';
 import {
   NOT_REACHABLE,
   PublikError,
@@ -80,8 +81,10 @@ export default function PublikGate({ children }: { children: ReactNode }) {
   if (open) return <>{children}</>;
 
   return (
-    <main className="flex h-full w-full items-center justify-center overflow-y-auto bg-[var(--paper)] px-5 py-10">
-      <div className="w-full max-w-[26rem] rounded-[22px] border border-[var(--rule)] bg-[var(--paper-2)] px-6 py-8 sm:px-8">
+    // Room above the card for the bug button, and `m-auto` so a short window can still scroll to the card's top.
+    <main className="flex h-full w-full overflow-y-auto bg-[var(--paper)] px-5 py-16">
+      <BugButton page="sign-in" floating />
+      <div className="m-auto w-full max-w-[26rem] rounded-[22px] border border-[var(--rule)] bg-[var(--paper-2)] px-6 py-8 sm:px-8">
         <div className="flex items-center gap-2.5">
           <img src="/mark.png" alt="" className="h-9 w-9 shrink-0" />
           <span className="display text-[1.375rem] leading-none text-[var(--ink)]">CocoStudy</span>

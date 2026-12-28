@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { gsap, DUR, EASE, STAGGER, shouldAnimate } from '../../lib/motion';
 import Banner from '../ui/Banner';
+import BugButton from '../publik/BugButton';
+import { PUBLIK } from '../../services/publik';
 import Ritual from './Ritual';
 import type { ProcessingStatus } from '../../types';
 
@@ -87,7 +89,7 @@ export default function Intake({ onProcess, onLoadDemo, hasSets, status }: Intak
   return (
     <div ref={root} className="flex h-full flex-col">
       {/* The workspace bar, the same one a study set opens under. */}
-      <header className="flex h-[60px] shrink-0 sm:h-[68px] items-center gap-2.5 border-b border-[var(--rule)] bg-[var(--paper-2)] pl-16 pr-4 text-[0.8125rem] sm:pr-16 md:px-11">
+      <header className="flex h-[60px] shrink-0 sm:h-[68px] items-center gap-2.5 border-b border-[var(--rule)] bg-[var(--paper-2)] pl-16 pr-4 text-[0.8125rem] sm:pr-6 md:px-11">
         {/* On a phone the bar is the app's own: its name, where the sidebar would show it. */}
         <span className="flex items-center gap-2 sm:hidden">
           <img src="/mark.png" alt="" className="h-8 w-8 shrink-0" />
@@ -96,6 +98,7 @@ export default function Intake({ onProcess, onLoadDemo, hasSets, status }: Intak
         <span className="hidden text-[var(--ink-2)] sm:inline">Workspace</span>
         <ChevronRight size={13} className="hidden text-[var(--ink-3)] sm:block" />
         <span className="hidden truncate text-[var(--ink)] sm:inline">New study set</span>
+        {PUBLIK && <BugButton page="start" />}
       </header>
 
       <div className="pb-safe [--pb-base:3rem] min-h-0 flex-1 overflow-y-auto px-4 pt-6 sm:px-8 md:px-11 md:pt-8">

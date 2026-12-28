@@ -17,6 +17,7 @@ One codebase, two sites:
 - Models: publik-fast, publik-balanced, publik-smart or a vendor/model name from GET /models; never a bare model name
 - Sign in with publik: `src/components/publik/PublikGate.tsx` runs before the first screen. The sign-in runs inside the app (embed_url), never in a browser tab
 - Module: `lib/publik.server.ts`, on the server only. Usage telemetry comes with it
+- Bug button: `src/components/publik/BugButton.tsx`, on the sign-in and at the end of both page bars. publik holds a version without it. `publik-report.js` next to it is publik's own file (https://publikhq.com/sdk/publik-report.js.md): replace it whole, keep its name and `APP_SLUG`. Reports go from the browser to publik, never through `api/`. Try it with `npm run dev:publik` only: a real report goes to people
 - Key: one per-person `pk_`, kept in Redis on the server (`lib/redisStore.ts`). It never reaches the browser
 - App token: PUBLIK_APP_TOKEN in the server's environment. Not committed: this is a hosted web app
 - Other server settings: PUBLIK_INSTALL_SECRET (32 or more random characters; keep it the same across deploys), KV_REST_API_URL and KV_REST_API_TOKEN

@@ -11,6 +11,7 @@ const uploads = new Map();
 const jobs = new Map();
 const state = { credit: true, down: false };
 const events = [];
+const reports = []; // what the bug button sent
 
 const GUIDE = '# Photosynthesis\n\nHow plants turn light into sugar.\n\n## Learning objectives\n\n- Explain where photosynthesis happens\n\n## Light reactions\n\nThey happen in the thylakoid.\n\n- **Chlorophyll** absorbs light.\n\n## Key takeaways\n\n- Light becomes sugar.';
 const CARDS = [{ front: 'What absorbs light?', back: 'Chlorophyll', term: 'Chlorophyll' }, { front: 'Where do the light reactions happen?', back: 'In the thylakoid', term: 'thylakoid' }];
@@ -31,7 +32,14 @@ createServer(async (req, res) => {
   const error = (status, type, message, more = {}) => json(status, { error: { type, message, ...more } });
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
 
-  if (url.pathname === '/_mock') { if (req.method === 'PUT') Object.assign(state, data); return json(200, { ...state, installs: installs.size, events }); }
+  if (url.pathname === '/_mock') { if (req.method === 'PUT') Object.assign(state, data); return json(200, { ...state, installs: installs.size, events, reports }); }
+  if (url.pathname === '/api/report') {
+    if (state.down) return json(503, { ok: false });
+    const form = await new Response(body, { headers: { 'content-type': req.headers['content-type'] } }).formData();
+    const shots = form.getAll('screenshots');
+    reports.push({ ...Object.fromEntries([...form].filter(([name]) => name !== 'screenshots')), screenshots: shots.map(s => `${s.type} ${s.size}`) });
+    return json(200, { ok: true, statusPath: '/reports/test' });
+  }
   if (state.down) return error(503, 'gateway_unavailable', 'Down');
 
   if (url.pathname === '/embed.js') {

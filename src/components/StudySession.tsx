@@ -14,6 +14,8 @@ import QuizView, { emptyRun, type QuizRun } from './quiz/QuizView';
 import TutorView from './tutor/TutorView';
 import MasteryBar from './ui/MasteryBar';
 import CocoHelper from './coco/CocoHelper';
+import BugButton from './publik/BugButton';
+import { PUBLIK } from '../services/publik';
 import type { StudyTab as Tab } from '../lib/coco';
 import type { Grade, StudySet } from '../types';
 
@@ -138,6 +140,7 @@ export default function StudySession({
               {mastery}% mastered
             </span>
           </div>
+          {PUBLIK && <BugButton page={tab} />}
         </div>
       </header>
 

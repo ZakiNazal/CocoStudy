@@ -36,7 +36,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com https://publikhq.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://storage.googleapis.com https://generativelanguage.googleapis.com https://vitals.vercel-insights.com; worker-src 'self' blob:; frame-src https://publikhq.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com https://publikhq.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://publikhq.com https://storage.googleapis.com https://generativelanguage.googleapis.com https://vitals.vercel-insights.com; worker-src 'self' blob:; frame-src https://publikhq.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         {
           "key": "X-Frame-Options",
